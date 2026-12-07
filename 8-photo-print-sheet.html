@@ -197,5 +197,59 @@
       let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
       if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
       else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 3; }
-      else if (layout === 'a4-
+            else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 6; }
+
+      canvas.width = sheetW;
+      canvas.height = sheetH;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, sheetW, sheetH);
+
+      const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
+      const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = margin + c * (cellW + gap);
+          const y = margin + r * (cellH + gap);
+
+          if (sheetImg) {
+            const scale = Math.max(cellW / sheetImg.width, cellH / sheetImg.height);
+            const dw = sheetImg.width * scale;
+            const dh = sheetImg.height * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, cellW, cellH);
+            ctx.clip();
+            ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(x, y, cellW, cellH);
+          }
+
+          if (drawCut) {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, cellW, cellH);
+          }
+        }
+      }
+    }
+
+    function downloadSheet(format) {
+      if (!sheetImg) {
+        alert('Please upload a passport photo first!');
+        return;
+      }
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const link = document.createElement('a');
+      link.download = `zupfile-print-sheet-300dpi.${format === 'png' ? 'png' : 'jpg'}`;
+      link.href = canvas.toDataURL(mime, 0.96);
+      link.click();
+    }
+  </script>
+</body>
+</html>
+
   

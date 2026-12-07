@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free US & UK Passport Photo Maker Online (2x2 Inch, 35x45 mm) — ZupFile</title>
+  <meta name="description" content="Create official US Passport (2x2 inch / 600x600 px), UK Passport (35x45 mm), Canada & Schengen Visa photos online for free. Auto background removal, white/blue backdrop, zero watermarks." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/95 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-white">Z</div>
+        <span class="font-extrabold text-lg text-white">Zup<span class="text-blue-400">File</span></span>
+      </a>
+      <a href="index.html" class="text-xs font-semibold text-blue-400 hover:text-blue-300">← All 9 Tools</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+
+    <!-- AD SPACE 1: Top Slot -->
+    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+      [AD SPACE 1 — Top Banner Slot]
+    </div>
+
+    <!-- Title & Privacy Badge -->
+    <div class="text-center max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Passport & Visa Photo Maker</h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Auto-remove background & crop to official US (2×2 in), UK (35×45 mm), Canada & Schengen dimensions.</p>
+      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
+        🔒 100% Safe & Private: Your photos are processed in your browser and never uploaded to any server.
+      </div>
+    </div>
+
+    <!-- WORKING TOOL BOX -->
+    <section class="glass rounded-2xl p-5 sm:p-6">
+      <div class="grid md:grid-cols-2 gap-6 items-start">
+
+        <!-- Left Controls -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Upload Portrait Photo</label>
+            <input type="file" id="photo-input" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-500 bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. Country / Size Preset (300 DPI)</label>
+            <select id="preset-select" onchange="renderPassportPhoto()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500">
+              <option value="600x600">🇺🇸 US Passport / Visa (2×2 inch • 600×600 px)</option>
+              <option value="413x531">🇬🇧 UK / EU / Schengen (35×45 mm • 413×531 px)</option>
+              <option value="591x827">🇨🇦 Canada Passport / Visa (50×70 mm • 591×827 px)</option>
+              <option value="413x413">🇮🇳 India Passport / OCI (2×2 in / 35×35 mm)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">3. Background Color & AI Cutout</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleBgRemove()" id="bg-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">✨ Auto Remove BG: OFF</button>
+              <button type="button" onclick="setBgColor('#ffffff')" class="w-8 h-8 rounded-lg bg-white border-2 border-slate-500" title="Pure White"></button>
+              <button type="button" onclick="setBgColor('#dbeafe')" class="w-8 h-8 rounded-lg bg-blue-100 border-2 border-slate-500" title="Light Blue"></button>
+              <button type="button" onclick="setBgColor('#e2e8f0')" class="w-8 h-8 rounded-lg bg-slate-200 border-2 border-slate-500" title="Off-White Grey"></button>
+              <input type="color" id="custom-bg" value="#ffffff" onchange="setBgColor(this.value)" class="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer" title="Custom Color" />
+            </div>
+            <p id="ai-status" class="text-[11px] text-amber-400 mt-1 hidden">Loading AI background remover (first time takes ~3 seconds)...</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Zoom: <span id="zoom-val">100%</span></label>
+              <input type="range" id="zoom-range" min="50" max="220" value="100" oninput="renderPassportPhoto()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Brightness: <span id="bright-val">100%</span></label>
+              <input type="range" id="bright-range" min="70" max="140" value="100" oninput="renderPassportPhoto()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Move Left/Right</label>
+              <input type="range" id="offset-x" min="-200" max="200" value="0" oninput="renderPassportPhoto()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Move Up/Down</label>
+              <input type="range" id="offset-y" min="-200" max="200" value="0" oninput="renderPassportPhoto()" class="w-full accent-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Preview & Download -->
+        <div class="flex flex-col items-center justify-center bg-slate-950/90 border border-slate-800 rounded-2xl p-5">
+          <div class="relative inline-block shadow-2xl rounded-lg overflow-hidden border border-slate-700">
+            <canvas id="passport-canvas" width="600" height="600" class="max-w-[240px] sm:max-w-[270px] h-auto block bg-white"></canvas>
+            <!-- Head Guide Overlay (Preview only) -->
+            <div id="guide-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="w-[56%] h-[68%] rounded-full border-2 border-dashed border-emerald-500/70 -mt-3"></div>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-400 mt-3 cursor-pointer">
+            <input type="checkbox" checked onchange="document.getElementById('guide-overlay').style.display = this.checked ? 'flex' : 'none'" class="accent-blue-500" />
+            Show face alignment oval guide (not saved in download)
+          </label>
+
+          <div class="w-full grid grid-cols-2 gap-2.5 mt-4">
+            <button type="button" onclick="downloadPhoto('jpeg')" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg">⬇ Download JPG</button>
+            <button type="button" onclick="downloadPhoto('png')" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg">⬇ Download PNG</button>
+          </div>
+
+          <!-- Smart Next Step Link -->
+          <a href="8-photo-print-sheet.html" class="mt-4 w-full text-center py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-blue-300 font-semibold">
+            🖨️ Next Step: Arrange 8 Copies on a 4×6 Print Sheet →
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AD SPACE 2: Below Tool Slot -->
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+      [AD SPACE 2 — Below Tool Banner Slot]
+    </div>
+
+    <!-- SEO GUIDE & FAQ (350-400+ Words for Google AdSense & Search) -->
+    <article class="glass rounded-2xl p-6 space-y-5 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">How to Make an Official Passport or Visa Photo Online for Free</h2>
+      <p>
+        Getting a compliant passport or visa photo no longer requires visiting an expensive photo studio or pharmacy. With ZupFile's free browser-based Passport Photo Maker, you can turn any well-lit smartphone selfie or portrait into an official 300 DPI biometric photo in under 30 seconds.
+      </p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><strong>Upload Your Photo:</strong> Stand in front of a plain wall with even lighting facing your camera directly, take a photo, and select it using the upload button above.</li>
+        <li><strong>Choose Your Country Size:</strong> Select <em>US Passport (2×2 inch / 600×600 px)</em>, <em>UK & Schengen Visa (35×45 mm)</em>, <em>Canada (50×70 mm)</em>, or <em>India OCI/Passport</em>.</li>
+        <li><strong>Remove & Replace Background:</strong> Click <em>Auto Remove BG</em> to isolate your portrait using on-device AI segmentation, then pick pure white or light blue as required by your embassy.</li>
+        <li><strong>Align & Download:</strong> Use the zoom and position sliders so your head fits comfortably inside the green dashed oval guide, then download your watermark-free JPG or PNG file.</li>
+      </ol>
+
+      <h3 class="text-lg font-bold text-white pt-2">Key Features of ZupFile Passport Photo Creator</h3>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>100% Private On-Device AI:</strong> Your facial photo never leaves your phone or computer—zero server uploads.</li>
+        <li><strong>Exact 300 DPI Print Resolution:</strong> Ready for both online government visa portals and physical printing at CVS, Walgreens, Boots, or home printers.</li>
+        <li><strong>Zero Watermarks & Unlimited Downloads:</strong> Download as many variations as you need completely free without signing up.</li>
+      </ul>
+
+      <h3 class="text-lg font-bold text-white pt-2">Frequently Asked Questions (FAQ)</h3>
+      <div class="space-y-3">
+        <div>
+          <h4 class="font-bold text-white">What are the official US passport photo dimensions?</h4>
+          <p class="text-slate-400">US Department of State passport and visa applications require a square 2×2 inch (51×51 mm) photo, which equals 600×600 pixels at 300 DPI, with a plain white or off-white background.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white">Is this tool completely free and safe to use?</h4>
+          <p class="text-slate-400">Yes. ZupFile is 100% free with no hidden fees, and all image cropping and background removal run locally inside your browser.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white">How can I print multiple copies on one 4×6 photo paper?</h4>
+          <p class="text-slate-400">After downloading your single passport photo here, open our <a href="8-photo-print-sheet.html" class="text-blue-400 underline">8-Photo Printable Sheet Maker</a> to place 8 copies onto a single 4×6 inch sheet for pennies.</p>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    <div class="space-x-4 mb-2">
+      <a href="index.html" class="hover:text-white">Home</a>
+      <a href="about.html" class="hover:text-white">About Us</a>
+      <a href="contact.html" class="hover:text-white">Contact Us</a>
+      <a href="privacy-policy.html" class="hover:text-white">Privacy Policy</a>
+      <a href="terms.html" class="hover:text-white">Terms & Conditions</a>
+    </div>
+    © 2026 ZupFile • Free Browser-Based Utility Tools
+  </footer>
+
+  <script>
+    let uploadedImg = null;
+    let personCanvas = null;
+    let removeBgEnabled = false;
+    let bgColor = '#ffffff';
+    let segmenter = null;
+
+    const canvas = document.getElementById('passport-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Draw initial placeholder
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Upload Photo to Preview', canvas.width / 2, canvas.height / 2);
+
+    document.getElementById('photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImg = img;
+          personCanvas = null;
+          if (removeBgEnabled) runSegmentation();
+          else renderPassportPhoto();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setBgColor(hex) {
+      bgColor = hex;
+      if (!removeBgEnabled && uploadedImg) {
+        toggleBgRemove();
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    async function toggleBgRemove() {
+      removeBgEnabled = !removeBgEnabled;
+      const btn = document.getElementById('bg-btn');
+      btn.innerText = removeBgEnabled ? '✨ Auto Remove BG: ON' : '✨ Auto Remove BG: OFF';
+      btn.className = removeBgEnabled
+        ? 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold'
+        : 'px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold';
+
+      if (removeBgEnabled && uploadedImg && !personCanvas) {
+        await runSegmentation();
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    async function runSegmentation() {
+      if (!uploadedImg) return;
+      const status = document.getElementById('ai-status');
+      status.classList.remove('hidden');
+      try {
+        if (!segmenter) {
+          segmenter = new SelfieSegmentation({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+          });
+          segmenter.setOptions({ modelSelection: 1 });
+          segmenter.onResults((results) => {
+            const off = document.createElement('canvas');
+            off.width = uploadedImg.width;
+            off.height = uploadedImg.height;
+            const octx = off.getContext('2d');
+            octx.drawImage(results.segmentationMask, 0, 0, off.width, off.height);
+            octx.globalCompositeOperation = 'source-in';
+            octx.drawImage(results.image, 0, 0, off.width, off.height);
+            personCanvas = off;
+            status.classList.add('hidden');
+            renderPassportPhoto();
+          });
+        }
+        await segmenter.send({ image: uploadedImg });
+      } catch (err) {
+        status.innerText = 'AI cutout unavailable on this browser; showing original photo.';
+        removeBgEnabled = false;
+        renderPassportPhoto();
+      }
+    }
+
+    function renderPassportPhoto() {
+      const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, w, h);
+
+      const source = (removeBgEnabled && personCanvas) ? personCanvas : uploadedImg;
+      if (!source) return;
+
+      const zoom = Number(document.getElementById('zoom-range').value) / 100;
+      const bright = Number(document.getElementById('bright-range').value);
+      const offX = Number(document.getElementById('offset-x').value);
+      const offY = Number(document.getElementById('offset-y').value);
+
+      document.getElementById('zoom-val').innerText = Math.round(zoom * 100) + '%';
+      document.getElementById('bright-val').innerText = bright + '%';
+
+      const baseScale = Math.max(w / source.width, h / source.height) * zoom;
+      const drawW = source.width * baseScale;
+      const drawH = source.height * baseScale;
+      const dx = (w - drawW) / 2 + offX;
+      const dy = (h - drawH) / 2 + offY;
+
+      ctx.save();
+      ctx.filter = `brightness(${bright}%) contrast(103%)`;
+      ctx.drawImage(source, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    function downloadPhoto(format) {
+      if (!uploadedImg) {
+        alert('Please upload a photo first!');
+        return;
+      }
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const link = document.createElement('a');
+      link.download = `zupfile-passport-photo.${format === 'png' ? 'png' : 'jpg'}`;
+      link.href = canvas.toDataURL(mime, 0.96);
+      link.click();
+    }
+  </script>
+</body>
+                </html>
+                

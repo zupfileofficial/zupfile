@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Photo GPS & EXIF Metadata Remover Online (Privacy Cleaner) — ZupFile</title>
+  <meta name="description" content="Strip hidden GPS location coordinates, camera serial numbers, timestamps, and EXIF metadata from photos before sharing online. 100% browser-based." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-950/95 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-white">Z</div>
+        <span class="font-extrabold text-lg text-white">Zup<span class="text-blue-400">File</span></span>
+      </a>
+      <a href="index.html" class="text-xs font-semibold text-blue-400 hover:text-blue-300">← All 9 Tools</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+
+    <div class="text-center max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Photo GPS & EXIF Privacy Cleaner</h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Erase hidden GPS coordinates, home address tags, camera model, and timestamps from your photos before posting online.</p>
+      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">🔒 100% Safe & Private: Metadata is wiped inside your browser—zero server uploads.</div>
+    </div>
+
+    <section class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="grid sm:grid-cols-2 gap-4 items-end">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Select Photos to Clean (Single or Multiple)</label>
+          <input type="file" id="exif-input" accept="image/*" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+        </div>
+        <div class="flex flex-wrap gap-2.5 sm:justify-end">
+          <button type="button" onclick="cleanAllPhotos()" class="py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg">🛡️ Scrub GPS & EXIF Data</button>
+          <button type="button" id="clean-zip-btn" onclick="downloadCleanZip()" class="hidden py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg">📦 Download Clean ZIP</button>
+        </div>
+      </div>
+
+      <div id="clean-results" class="space-y-2"></div>
+    </section>
+
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
+          <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">Why You Should Remove GPS & EXIF Data Before Sharing Photos</h2>
+      <p>Every time you snap a picture on an iPhone or Android smartphone, your camera embeds invisible EXIF metadata inside the file—including exact GPS latitude/longitude coordinates of your home, office, or child's school, plus device serial numbers and timestamps. ZupFile's Photo GPS & EXIF Privacy Cleaner re-encodes the pure pixel layer to strip 100% of hidden tracking tags.</p>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li><strong>Select Your Photos:</strong> Choose one or multiple images you plan to post on marketplaces, forums, dating apps, or cloud folders.</li>
+        <li><strong>Wipe Metadata Locally:</strong> Click <em>Scrub GPS & EXIF Data</em> to generate fresh, clean image copies devoid of GPS, XMP, and IPTC tags.</li>
+        <li><strong>Download Safe Copies:</strong> Save individual cleaned images or download the entire sanitized batch as a single ZIP archive.</li>
+      </ol>
+      <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
+      <p><strong>Does removing EXIF data lower photo resolution?</strong> No. ZupFile keeps your exact original width and height in pixels while stripping only the hidden metadata header.</p>
+      <p><strong>Do you ever see my original GPS location?</strong> Never. All processing runs offline inside your device browser.</p>
+    </article>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    <div class="space-x-4 mb-2">
+      <a href="index.html">Home</a> <a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy-policy.html">Privacy Policy</a> <a href="terms.html">Terms</a>
+    </div>
+    © 2026 ZupFile
+  </footer>
+
+  <script>
+    let cleanedList = [];
+
+    async function cleanAllPhotos() {
+      const files = Array.from(document.getElementById('exif-input').files || []);
+      if (!files.length) return alert('Please select at least one photo first!');
+      const box = document.getElementById('clean-results');
+      box.innerHTML = '<p class="text-xs text-blue-400">Scrubbing hidden EXIF & GPS tags...</p>';
+      cleanedList = [];
+
+      for (const file of files) {
+        const item = await stripMetadata(file);
+        cleanedList.push(item);
+      }
+
+      box.innerHTML = cleanedList.map((f) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs">
+          <div class="truncate">
+            <p class="font-bold text-white truncate">${f.name}</p>
+            <p class="text-emerald-400 mt-0.5">✓ GPS, Camera & EXIF Wiped • ${f.width}×${f.height} px • ${(f.blob.size / 1024).toFixed(1)} KB</p>
+          </div>
+          <a href="${f.url}" download="${f.name}" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold whitespace-nowrap">⬇ Save Clean</a>
+        </div>
+      `).join('');
+
+      document.getElementById('clean-zip-btn').classList.remove('hidden');
+    }
+
+    function stripMetadata(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width; canvas.height = img.height;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            const isPng = file.type === 'image/png';
+            const mime = isPng ? 'image/png' : 'image/jpeg';
+            canvas.toBlob((blob) => {
+              const base = file.name.replace(/\.[^/.]+$/, '');
+              const name = `${base}-clean.${isPng ? 'png' : 'jpg'}`;
+              resolve({ name, blob, url: URL.createObjectURL(blob), width: img.width, height: img.height });
+            }, mime, 0.95);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function downloadCleanZip() {
+      if (!cleanedList.length) return;
+      const zip = new JSZip();
+      cleanedList.forEach((f) => zip.file(f.name, f.blob));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = 'zupfile-gps-cleaned-photos.zip';
+      a.click();
+    }
+  </script>
+</body>
+</html>

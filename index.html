@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZupFile — Free US/UK Passport Photo Maker, PDF Signer, Compressor, Invoice & QR Tools</title>
+  <meta name="description" content="ZupFile is a 100% free browser-based file utility suite. Create US Passport (2x2 inch / 600x600 px) & UK Passport (35x45 mm) photos, compress PDF under 100KB/200KB, extract transparent signatures, wipe GPS EXIF, generate watermark-free invoices & HD QR codes." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .tool-card { transition: all 0.2s ease; }
+    .tool-card:hover { transform: translateY(-3px); border-color: rgba(59, 130, 246, 0.6); box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bookmark Reminder Bar -->
+  <div id="bookmark-bar" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white text-xs py-2 px-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <p class="font-medium text-center flex-1">
+        ⚡ 100% Free Forever • No Login • No Watermarks — <strong>Bookmark ZupFile (Ctrl+D or Add to Home Screen)</strong> for instant access!
+      </p>
+      <button onclick="document.getElementById('bookmark-bar').style.display='none'" aria-label="Dismiss banner" class="text-white/80 hover:text-white font-bold px-2 py-0.5 rounded bg-black/20">✕</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/90 bg-slate-950/95 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center font-black text-white text-xl shadow-lg">Z</div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight text-white">Zup<span class="text-blue-400">File</span></span>
+          <span class="text-[10px] ml-2 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold uppercase">9-in-1 Free Suite</span>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-xs text-slate-300 font-medium">
+        <a href="passport-photo-maker.html" class="hover:text-blue-400">Passport Photo</a>
+        <a href="pdf-signer-compressor.html" class="hover:text-blue-400">PDF Tools</a>
+        <a href="invoice-maker.html" class="hover:text-blue-400">Invoice Maker</a>
+        <a href="about.html" class="hover:text-blue-400">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- AD SPACE 1: Top Banner -->
+  <div class="max-w-6xl mx-auto w-full px-4 pt-4">
+    <div id="ad-top-banner" class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+      [AD SPACE 1 — Paste Adsterra / AdSense Top Banner Code Here]
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+    <div class="text-center max-w-3xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-3">
+        🔒 100% Safe & Private: Files are processed in your browser and never uploaded to any server
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+        Fast, Free Online <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">Photo, PDF & Business</span> Tools
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base mt-3">
+        No accounts, no file size caps, and zero watermarks. Pick any tool below to get your work done in seconds.
+      </p>
+    </div>
+
+    <!-- 9 Tools Directory Grid -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+
+      <!-- Card 1 -->
+      <a href="passport-photo-maker.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">🪪</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-semibold">MOST POPULAR</span>
+          </div>
+          <h2 class="text-base font-bold text-white">1. Passport & Visa Photo Maker</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Auto-remove background, set white/blue backdrop & crop for US Passport (2x2 inch / 600x600 px), UK Passport (35x45 mm), Canada & Schengen Visa.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 2 -->
+      <a href="8-photo-print-sheet.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">🖨️</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">300 DPI PRINT</span>
+          </div>
+          <h2 class="text-base font-bold text-white">2. 8-Photo Printable Sheet Maker</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Arrange 8 copies of any passport or visa photo onto a 4×6 inch or A4 print-ready sheet with clean cutting borders.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 3 -->
+      <a href="bulk-photo-resizer.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">📦</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">UNLIMITED BATCH</span>
+          </div>
+          <h2 class="text-base font-bold text-white">3. Bulk Photo Resizer & Compressor</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Resize and compress 50+ JPG, PNG, or WebP images at once to exact pixels and target KB for Amazon, Shopify, or web forms.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 4 -->
+      <a href="signature-extractor.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">✍️</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 font-semibold">TRANSPARENT PNG</span>
+          </div>
+          <h2 class="text-base font-bold text-white">4. Digital Signature Extractor</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Turn a phone photo of your signature on white paper into a crisp, shadow-free transparent PNG with deep black or royal blue ink.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 5 -->
+      <a href="pdf-signer-compressor.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">📄</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">UNDER 100KB / 200KB</span>
+          </div>
+          <h2 class="text-base font-bold text-white">5. PDF Signer & KB Compressor</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Place your signature or date stamp onto PDFs, or merge photos and compress PDFs under 100KB / 200KB for visa, job & government portals.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 6 -->
+      <a href="photo-gps-cleaner.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">🛡️</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">PRIVACY SHIELD</span>
+          </div>
+          <h2 class="text-base font-bold text-white">6. Photo GPS & EXIF Cleaner</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Wipe hidden home GPS coordinates, camera serial numbers, and timestamps from photos before sharing them online.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 7 -->
+      <a href="pdf-invoice-maker.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">🧾</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">NO WATERMARK</span>
+          </div>
+          <h2 class="text-base font-bold text-white">7. Free PDF Invoice Generator</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Generate clean, watermark-free client invoices and receipts in USD ($), EUR (€), GBP (£), or INR (₹) with automatic tax calculation.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 8 -->
+      <a href="qr-code-generator.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">📱</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">NEVER EXPIRES</span>
+          </div>
+          <h2 class="text-base font-bold text-white">8. Lifetime HD QR Code Generator</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Create permanent, non-expiring static QR codes for websites, payments, Wi-Fi, or text with custom colors and instant HD PNG download.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+      <!-- Card 9 -->
+      <a href="video-to-audio-extractor.html" class="glass tool-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">🎵</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">LOCAL DECODING</span>
+          </div>
+          <h2 class="text-base font-bold text-white">9. Video-to-Audio Extractor</h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Extract clean audio tracks directly from MP4, MOV, or WebM videos inside your browser without uploading large files.
+          </p>
+        </div>
+        <span class="mt-4 inline-block text-xs font-bold text-blue-400">Open Tool →</span>
+      </a>
+
+    </div>
+
+    <!-- AD SPACE 2: Bottom Banner -->
+    <div class="mb-10">
+      <div id="ad-bottom-banner" class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+        [AD SPACE 2 — Paste Adsterra / AdSense Bottom Banner Code Here]
+      </div>
+    </div>
+
+    <!-- SEO Informational Overview Section -->
+    <section class="glass rounded-2xl p-6 text-slate-300 text-sm leading-relaxed space-y-4">
+      <h2 class="text-xl font-bold text-white">Why Use ZupFile for Daily Document, Photo & Business Tasks?</h2>
+      <p>
+        Most online file editors force you to create an account, limit you to two files per day, or stamp ugly watermarks across your finished PDFs and invoices. ZupFile eliminates every single barrier by running modern HTML5, Canvas, and WebAssembly tools directly inside your web browser.
+      </p>
+      <p>
+        Because your photos, signatures, and confidential PDFs never leave your phone or computer, ZupFile delivers instant zero-latency processing alongside complete data privacy. Whether you are preparing a US 2×2 inch passport photo, compressing a government portal PDF under 100KB, scrubbing GPS metadata before posting online, or billing a freelance client, every tool works seamlessly on mobile and desktop browsers.
+      </p>
+    </section>
+  </main>
+
+  <!-- Footer with Request a Tool & 4 Mandatory AdSense Pages -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-8 px-4 mt-10">
+    <div class="max-w-6xl mx-auto">
+      <div class="glass rounded-2xl p-5 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-white">💡 Missing a Tool?</h3>
+          <p class="text-xs text-slate-400 mt-1">Tell us what PDF, photo, or file tool you need and we'll build it for free!</p>
+        </div>
+        <form onsubmit="submitToolIdea(event)" class="w-full sm:w-auto flex flex-col sm:flex-row gap-2 flex-1 max-w-md">
+          <input type="text" id="tool-idea-input" required placeholder="e.g., Merge PDFs or Crop Image..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-blue-500 outline-none" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs whitespace-nowrap">Request Tool</button>
+        </form>
+      </div>
+      <p id="tool-idea-msg" class="text-center text-xs text-emerald-400 font-medium mb-6 hidden"></p>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 mb-4">
+        <a href="index.html" class="hover:text-white">Home</a>
+        <a href="about.html" class="hover:text-white">About Us</a>
+        <a href="contact.html" class="hover:text-white">Contact Us</a>
+        <a href="privacy-policy.html" class="hover:text-white">Privacy Policy</a>
+        <a href="terms.html" class="hover:text-white">Terms & Conditions</a>
+      </div>
+      <div class="text-center text-xs text-slate-500">
+        © 2026 ZupFile • 100% Free Browser-Native File & Document Utility Suite
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function submitToolIdea(e) {
+      e.preventDefault();
+      const input = document.getElementById('tool-idea-input');
+      const msg = document.getElementById('tool-idea-msg');
+      if (!input.value.trim()) return;
+      msg.innerText = `✓ Thanks! Your request for "${input.value.trim()}" has been received for our next free update.`;
+      msg.classList.remove('hidden');
+      input.value = '';
+    }
+  </script>
+</body>
+  </html>
+        

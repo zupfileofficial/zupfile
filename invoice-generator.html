@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Invoice Generator Online (No Watermark, No Sign-Up) — ZupFile</title>
+  <meta name="description" content="Create and download clean, professional PDF invoices for clients in seconds. Supports USD, GBP, EUR, INR, automatic tax calculation, and zero watermarks." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-950/95 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-white">Z</div>
+        <span class="font-extrabold text-lg text-white">Zup<span class="text-blue-400">File</span></span>
+      </a>
+      <a href="index.html" class="text-xs font-semibold text-blue-400 hover:text-blue-300">← All 9 Tools</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+
+    <div class="text-center max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Free PDF Invoice Generator</h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Generate clean, itemized client invoices in USD ($), GBP (£), EUR (€), or INR (₹) and download an instant PDF.</p>
+      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">🔒 100% Safe & Private: Client names and billing figures stay inside your browser.</div>
+    </div>
+
+    <section class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Invoice #</label>
+          <input type="text" id="inv-num" value="INV-1001" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Invoice Date</label>
+          <input type="date" id="inv-date" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Currency</label>
+          <select id="inv-curr" onchange="recalcInvoice()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="$">USD ($)</option>
+            <option value="£">GBP (£)</option>
+            <option value="€">EUR (€)</option>
+            <option value="₹">INR (₹)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">From (Your Business / Name)</label>
+          <textarea id="inv-from" rows="3" placeholder="Your Name or Company&#10;Email / Phone&#10;City, Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Bill To (Client Details)</label>
+          <textarea id="inv-to" rows="3" placeholder="Client Name / Company&#10;Client Email&#10;Client Address" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase text-slate-400">Line Items</label>
+          <button type="button" onclick="addRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">+ Add Item</button>
+        </div>
+        <div id="items-container" class="space-y-2"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 items-end pt-2 border-t border-slate-800">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tax Rate (%) & Payment Notes</label>
+          <div class="flex gap-2">
+            <input type="number" id="inv-tax" value="0" min="0" max="50" oninput="recalcInvoice()" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            <input type="text" id="inv-notes" value="Thank you for your business!" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-right space-y-1 text-xs">
+          <p class="text-slate-400">Subtotal: <span id="sub-display" class="text-white font-bold">$0.00</span></p>
+          <p class="text-slate-400">Tax: <span id="tax-display" class="text-white font-bold">$0.00</span></p>
+          <p class="text-base font-extrabold text-emerald-400">Total Due: <span id="tot-display">$0.00</span></p>
+        </div>
+      </div>
+
+      <button type="button" onclick="downloadInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">⬇ Download Official PDF Invoice</button>
+    </section>
+
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
+      <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">How to Create a Professional PDF Invoice Free Without Sign-Up</h2>
+      <p>Freelancers, independent contractors, consultants, and small online stores need fast, clean invoices without paying $15/month for bloated accounting software. ZupFile's Free PDF Invoice Generator calculates line totals, taxes, and grand totals automatically and exports a crisp A4 PDF with zero branding watermarks.</p>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li><strong>Enter Business & Client Info:</strong> Fill in your company name, invoice number, date, currency symbol, and client billing details.</li>
+        <li><strong>Add Services or Products:</strong> Enter item descriptions, quantities, and unit prices—click <em>+ Add Item</em> for as many rows as needed.</li>
+        <li><strong>Set Tax & Download PDF:</strong> Add an optional sales tax or GST/VAT percentage, then click <em>Download Official PDF Invoice</em> to save and email your file.</li>
+      </ol>
+      <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
+      <p><strong>Does ZupFile put a watermark on my PDF invoice?</strong> No. Your generated PDF is 100% clean and ready to send directly to corporate clients.</p>
+      <p><strong>Are my client addresses and rates stored online?</strong> Never. All calculations and PDF generation execute locally inside your browser.</p>
+    </article>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    <div class="space-x-4 mb-2">
+      <a href="index.html">Home</a> <a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy-policy.html">Privacy Policy</a> <a href="terms.html">Terms</a>
+    </div>
+    © 2026 ZupFile
+  </footer>
+
+  <script>
+    document.getElementById('inv-date').valueAsDate = new Date();
+    const container = document.getElementById('items-container');
+
+    function addRow(desc = '', qty = 1, rate = 100) {
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-2 items-center item-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Service or Item Description" value="${desc}" class="col-span-6 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white item-desc" />
+        <input type="number" min="1" value="${qty}" oninput="recalcInvoice()" class="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white item-qty" />
+        <input type="number" min="0" step="0.01" value="${rate}" oninput="recalcInvoice()" class="col-span-3 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white item-rate" />
+        <button type="button" onclick="this.parentElement.remove(); recalcInvoice();" class="col-span-1 text-rose-400 font-bold text-sm">✕</button>
+      `;
+      container.appendChild(div);
+      recalcInvoice();
+    }
+
+    function recalcInvoice() {
+      const curr = document.getElementById('inv-curr').value;
+      const taxRate = Number(document.getElementById('inv-tax').value) || 0;
+      let sub = 0;
+      document.querySelectorAll('.item-row').forEach((r) => {
+        const q = Number(r.querySelector('.item-qty').value) || 0;
+        const p = Number(r.querySelector('.item-rate').value) || 0;
+        sub += q * p;
+      });
+      const tax = sub * (taxRate / 100);
+      const tot = sub + tax;
+      document.getElementById('sub-display').innerText = curr + sub.toFixed(2);
+      document.getElementById('tax-display').innerText = curr + tax.toFixed(2);
+      document.getElementById('tot-display').innerText = curr + tot.toFixed(2);
+      return { curr, sub, tax, tot, taxRate };
+    }
+
+    function downloadInvoicePDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const { curr, sub, tax, tot, taxRate } = recalcInvoice();
+      const pdfCurr = curr === '₹' ? 'INR ' : curr;
+
+      doc.setFontSize(22); doc.setFont('helvetica', 'bold');
+      doc.text('INVOICE', 20, 25);
+      doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+      doc.text(`Invoice #: ${document.getElementById('inv-num').value}`, 140, 20);
+      doc.text(`Date: ${document.getElementById('inv-date').value}`, 140, 26);
+
+      doc.setFont('helvetica', 'bold'); doc.text('From:', 20, 42);
+      doc.setFont('helvetica', 'normal');
+      doc.text(doc.splitTextToSize(document.getElementById('inv-from').value || 'Your Business', 80), 20, 48);
+
+      doc.setFont('helvetica', 'bold'); doc.text('Bill To:', 115, 42);
+      doc.setFont('helvetica', 'normal');
+      doc.text(doc.splitTextToSize(document.getElementById('inv-to').value || 'Client', 80), 115, 48);
+
+      let y = 82;
+      doc.setFillColor(240, 244, 248); doc.rect(20, y - 6, 170, 9, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.text('Description', 23, y); doc.text('Qty', 125, y); doc.text('Rate', 145, y); doc.text('Amount', 170, y);
+      y += 10; doc.setFont('helvetica', 'normal');
+
+      document.querySelectorAll('.item-row').forEach((r) => {
+        const desc = r.querySelector('.item-desc').value || 'Service';
+        const q = Number(r.querySelector('.item-qty').value) || 0;
+        const p = Number(r.querySelector('.item-rate').value) || 0;
+        doc.text(desc.substring(0, 48), 23, y);
+        doc.text(String(q), 125, y);
+        doc.text(pdfCurr + p.toFixed(2), 145, y);
+        doc.text(pdfCurr + (q * p).toFixed(2), 170, y);
+        y += 8;
+      });
+
+      y += 8;
+      doc.text(`Subtotal: ${pdfCurr}${sub.toFixed(2)}`, 140, y); y += 7;
+      doc.text(`Tax (${taxRate}%): ${pdfCurr}${tax.toFixed(2)}`, 140, y); y += 8;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+      doc.text(`Total Due: ${pdfCurr}${tot.toFixed(2)}`, 140, y);
+
+      doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+      doc.text(document.getElementById('inv-notes').value || '', 20, y + 18);
+      doc.save(`${document.getElementById('inv-num').value || 'invoice'}.pdf`);
+    }
+
+    addRow('Web Design & Consultation', 1, 250);
+  </script>
+</body>
+</html>

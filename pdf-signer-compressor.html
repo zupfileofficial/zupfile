@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Signer, Image to PDF & PDF Compressor Under 100KB — ZupFile</title>
+  <meta name="description" content="Sign any PDF online with your transparent signature, merge photos into a PDF, and compress PDF file size under 100KB inside your browser." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-950/95 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-white">Z</div>
+        <span class="font-extrabold text-lg text-white">Zup<span class="text-blue-400">File</span></span>
+      </a>
+      <a href="index.html" class="text-xs font-semibold text-blue-400 hover:text-blue-300">← All 9 Tools</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+
+    <div class="text-center max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white">PDF Signer & Size Compressor</h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Add your signature to any PDF, convert photos to PDF, and shrink PDF size under 100KB or 200KB.</p>
+      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">🔒 100% Safe & Private: Your PDF documents never leave your device.</div>
+    </div>
+
+    <section class="glass rounded-2xl p-5 sm:p-6">
+      <div class="grid md:grid-cols-2 gap-6 items-start">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Upload PDF (or Multiple Images to Merge)</label>
+            <input type="file" id="doc-input" accept="application/pdf,image/*" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. Optional: Add Transparent Signature PNG</label>
+            <input type="file" id="sig-overlay-input" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-indigo-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+            <p class="text-[11px] text-slate-400 mt-1">Don't have a transparent signature yet? <a href="signature-extractor.html" class="text-blue-400 underline">Create one here</a>.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Sig Left/Right: <span id="sx-val">65%</span></label>
+              <input type="range" id="sig-x" min="5" max="85" value="65" oninput="renderPreview()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Sig Top/Bottom: <span id="sy-val">82%</span></label>
+              <input type="range" id="sig-y" min="5" max="90" value="82" oninput="renderPreview()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Sig Size: <span id="sw-val">22%</span></label>
+              <input type="range" id="sig-w" min="8" max="50" value="22" oninput="renderPreview()" class="w-full accent-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">3. Target Compression Level</label>
+            <select id="compress-level" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+              <option value="0.45">🔥 Extreme Compression (Best for Under 100KB Forms)</option>
+              <option value="0.65" selected>⚖️ Balanced Compression (Clear Text + Small KB)</option>
+              <option value="0.85">✨ High Quality (Sign Only / Light Compression)</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="exportFinalPDF()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">⬇ Generate & Download Compressed PDF</button>
+          <p id="pdf-status" class="text-xs text-center text-blue-300"></p>
+        </div>
+
+        <div class="flex flex-col items-center justify-center bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between w-full mb-2 text-xs text-slate-400">
+            <span>Page Preview (Signature applies on active page)</span>
+            <div class="space-x-2">
+              <button type="button" onclick="changePage(-1)" class="px-2 py-1 rounded bg-slate-800 text-white">◀</button>
+              <span id="page-indicator">0 / 0</span>
+              <button type="button" onclick="changePage(1)" class="px-2 py-1 rounded bg-slate-800 text-white">▶</button>
+            </div>
+          </div>
+          <div class="rounded-lg overflow-hidden border border-slate-700 bg-white">
+            <canvas id="pdf-canvas" width="595" height="842" class="max-w-full max-h-[320px] w-auto h-auto block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
+      <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">How to Sign a PDF & Compress File Size Under 100KB Online</h2>
+      <p>Online visa applications, bank portals, university admissions, and job sites strictly reject PDF files over 100KB or 200KB, and printing a document just to sign and re-scan it wastes time. ZupFile lets you place your transparent signature onto any PDF or combine scanned images into a single compressed PDF right inside your browser.</p>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li><strong>Upload Your PDF or Scans:</strong> Select an existing PDF file or highlight multiple JPG/PNG photos to merge them into one PDF document.</li>
+        <li><strong>Position Your Signature:</strong> Upload your transparent PNG signature and adjust the Left/Right, Top/Bottom, and Size sliders while watching the live page preview.</li>
+        <li><strong>Pick Compression & Download:</strong> Select <em>Extreme Compression</em> to shrink multi-page documents under 100KB, then click <em>Generate & Download Compressed PDF</em>.</li>
+      </ol>
+      <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
+      <p><strong>Are my contracts and bank PDFs uploaded to a server?</strong> No. Both PDF rendering and compression execute 100% locally on your device.</p>
+      <p><strong>Can I merge multiple phone photos into one PDF?</strong> Yes—select multiple images in Step 1 and ZupFile will turn each photo into a clean PDF page.</p>
+    </article>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    <div class="space-x-4 mb-2">
+      <a href="index.html">Home</a> <a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy-policy.html">Privacy Policy</a> <a href="terms.html">Terms</a>
+    </div>
+    © 2026 ZupFile
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let pageImages = [], currentIdx = 0, sigOverlayImg = null;
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+
+    document.getElementById('doc-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      document.getElementById('pdf-status').innerText = 'Loading document pages...';
+      pageImages = []; currentIdx = 0;
+
+      for (const file of files) {
+        if (file.type === 'application/pdf') {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 1.5 });
+            const off = document.createElement('canvas');
+            off.width = vp.width; off.height = vp.height;
+            await page.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
+            pageImages.push(off);
+          }
+        } else if (file.type.startsWith('image/')) {
+          const img = await loadImageFile(file);
+          const off = document.createElement('canvas');
+          off.width = img.width; off.height = img.height;
+          off.getContext('2d').drawImage(img, 0, 0);
+          pageImages.push(off);
+        }
+      }
+      document.getElementById('pdf-status').innerText = `Loaded ${pageImages.length} page(s).`;
+      renderPreview();
+    });
+
+    document.getElementById('sig-overlay-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      sigOverlayImg = await loadImageFile(file);
+      renderPreview();
+    });
+
+    function loadImageFile(file) {
+      return new Promise((res) => {
+        const r = new FileReader();
+        r.onload = (ev) => { const i = new Image(); i.onload = () => res(i); i.src = ev.target.result; };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function changePage(dir) {
+      if (!pageImages.length) return;
+      currentIdx = Math.max(0, Math.min(pageImages.length - 1, currentIdx + dir));
+      renderPreview();
+    }
+
+    function renderPreview() {
+      document.getElementById('sx-val').innerText = document.getElementById('sig-x').value + '%';
+      document.getElementById('sy-val').innerText = document.getElementById('sig-y').value + '%';
+      document.getElementById('sw-val').innerText = document.getElementById('sig-w').value + '%';
+      if (!pageImages.length) return;
+
+      document.getElementById('page-indicator').innerText = `${currentIdx + 1} / ${pageImages.length}`;
+      const src = pageImages[currentIdx];
+      canvas.width = src.width; canvas.height = src.height;
+      ctx.drawImage(src, 0, 0);
+
+      if (sigOverlayImg) {
+        const sw = canvas.width * (Number(document.getElementById('sig-w').value) / 100);
+        const sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
+        const sx = canvas.width * (Number(document.getElementById('sig-x').value) / 100);
+        const sy = canvas.height * (Number(document.getElementById('sig-y').value) / 100);
+        ctx.drawImage(sigOverlayImg, sx, sy, sw, sh);
+      }
+    }
+
+    async function exportFinalPDF() {
+      if (!pageImages.length) return alert('Please upload a PDF or image first!');
+      const { jsPDF } = window.jspdf;
+      const qual = Number(document.getElementById('compress-level').value);
+      const scaleDown = qual <= 0.5 ? 0.65 : (qual <= 0.7 ? 0.85 : 1);
+      let pdf = null;
+
+      for (let i = 0; i < pageImages.length; i++) {
+        const src = pageImages[i];
+        const off = document.createElement('canvas');
+        off.width = Math.round(src.width * scaleDown);
+        off.height = Math.round(src.height * scaleDown);
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, off.width, off.height);
+        octx.drawImage(src, 0, 0, off.width, off.height);
+
+        if (i === currentIdx && sigOverlayImg) {
+          const sw = off.width * (Number(document.getElementById('sig-w').value) / 100);
+          const sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
+          const sx = off.width * (Number(document.getElementById('sig-x').value) / 100);
+          const sy = off.height * (Number(document.getElementById('sig-y').value) / 100);
+          octx.drawImage(sigOverlayImg, sx, sy, sw, sh);
+        }
+
+        const dataUrl = off.toDataURL('image/jpeg', qual);
+        const orient = off.width > off.height ? 'l' : 'p';
+        if (i === 0) pdf = new jsPDF({ orientation: orient, unit: 'px', format: [off.width, off.height] });
+        else pdf.addPage([off.width, off.height], orient);
+        pdf.addImage(dataUrl, 'JPEG', 0, 0, off.width, off.height);
+      }
+
+      const blob = pdf.output('blob');
+      document.getElementById('pdf-status').innerText = `Done! Final PDF size: ${(blob.size / 1024).toFixed(1)} KB`;
+      pdf.save('zupfile-signed-compressed.pdf');
+    }
+  </script>
+</body>
+</html>

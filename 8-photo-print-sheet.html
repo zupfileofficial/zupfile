@@ -10,7 +10,6 @@
     body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
     .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
     [class*="min-h-[75px]"], [class*="min-h-[90px]"] { display: none !important; }
-            
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -95,8 +94,7 @@
           </div>
 
           <a href="image-format-converter.html" class="mt-4 w-full text-center py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-blue-300 font-semibold">
-          🎨 Next Tool: Image Format Converter →
-            
+            🎨 Next Tool: Image Format Converter →
           </a>
         </div>
 
@@ -108,7 +106,7 @@
       [AD SPACE 2 — Below Tool Banner Slot]
     </div>
 
-    <!-- SEO GUIDE & FAQ (350-400+ Words) -->
+    <!-- SEO GUIDE & FAQ -->
     <article class="glass rounded-2xl p-6 space-y-5 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">How to Print 8 Passport Photos on One 4×6 Sheet & Save Money</h2>
       <p>
@@ -200,21 +198,35 @@
       let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
       if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
       else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 3; }
-            else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 6; }
+      else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 6; }
 
       canvas.width = sheetW;
       canvas.height = sheetH;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, sheetW, sheetH);
 
-      const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
-      const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
+      const maxCellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
+      const maxCellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
+      let cellW = maxCellW;
+      let cellH = maxCellH;
+
+      if (layout === 'a4-12' || layout === 'a4-24') {
+        const fitScale = Math.min(1, maxCellW / 413, maxCellH / 531);
+        cellW = Math.round(413 * fitScale);
+        cellH = Math.round(531 * fitScale);
+      }
+
+      const totalGridW = cols * cellW + (cols - 1) * gap;
+      const startX = Math.max(margin, (sheetW - totalGridW) / 2);
+      const startY = margin;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = margin + c * (cellW + gap);
-          const y = margin + r * (cellH + gap);
+          const x = startX + c * (cellW + gap);
+          const y = startY + r * (cellH + gap);
 
           if (sheetImg) {
             const scale = Math.max(cellW / sheetImg.width, cellH / sheetImg.height);
@@ -246,13 +258,25 @@
         return;
       }
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-      const link = document.createElement('a');
-      link.download = `zupfile-print-sheet-300dpi.${format === 'png' ? 'png' : 'jpg'}`;
-      link.href = canvas.toDataURL(mime, 0.96);
-      link.click();
+      const filename = `zupfile-print-sheet-300dpi.${format === 'png' ? 'png' : 'jpg'}`;
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, mime, 0.96);
+      } else {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL(mime, 0.96);
+        link.click();
+      }
     }
   </script>
 </body>
-</html>
-
+  </html>
   

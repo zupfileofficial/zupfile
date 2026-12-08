@@ -43,9 +43,9 @@
           </div>
 
           <div id="crop-box" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-blue-400">1. Crop Extra Paper / Fingers</span>
-              <button type="button" onclick="resetCrop()" class="text-[11px] text-slate-400 hover:text-white underline">Reset Crop</button>
+              <button type="button" onclick="resetCrop()" class="text-[11px] text-slate-400 hover:text-white underline shrink-0 whitespace-nowrap">Reset Crop</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-[11px] text-slate-300">
               <div>
@@ -73,6 +73,14 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Slide right to erase paper shadows & lines; slide left if thin ink fades.</p>
           </div>
 
+          <label class="flex items-start gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl p-3 cursor-pointer select-none">
+            <input type="checkbox" id="remove-lines" onchange="processSignature()" class="mt-0.5 w-4 h-4 accent-blue-500 rounded shrink-0" />
+            <span class="text-xs text-slate-300 leading-snug">
+              <strong class="text-white block">Remove Notebook Ruled Lines</strong>
+              <span class="text-[11px] text-slate-400">Erases grey ruled lines & red margins (best for blue pen signatures).</span>
+            </span>
+          </label>
+
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Ink Color Output</label>
             <div class="flex flex-wrap gap-2">
@@ -83,9 +91,9 @@
           </div>
 
           <div class="pt-2 border-t border-slate-800">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Option B: Or Draw Directly with Finger/Mouse</label>
-              <button type="button" onclick="clearPad()" class="text-xs text-rose-400 hover:underline">Clear Pad</button>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-400 min-w-0">Option B: Or Draw Directly</label>
+              <button type="button" onclick="clearPad()" class="text-xs text-rose-400 hover:underline shrink-0 whitespace-nowrap">Clear Pad</button>
             </div>
             <canvas id="draw-pad" width="900" height="300" class="w-full aspect-[3/1] rounded-xl bg-white border border-slate-700 touch-none cursor-crosshair"></canvas>
           </div>
@@ -96,7 +104,14 @@
           <div class="checkerboard rounded-xl overflow-hidden border border-slate-700 w-full flex items-center justify-center min-h-[190px] p-3">
             <canvas id="sig-canvas" width="500" height="220" class="max-w-full max-h-[210px] w-auto h-auto block"></canvas>
           </div>
-          <button type="button" onclick="downloadSig()" class="mt-4 w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg">⬇ Download Transparent Signature (.PNG)</button>
+
+          <div class="mt-4 w-full space-y-2.5">
+            <button type="button" onclick="downloadSig('png')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg">⬇ Download Transparent PNG (For PDFs & Docs)</button>
+            <button type="button" onclick="downloadSig('jpg')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow">⬇ Download White Background JPG (For Forms & Gallery)</button>
+          </div>
+
+          <p class="mt-2.5 text-[11px] text-slate-400 text-center leading-relaxed">💡 <strong>Tip:</strong> Transparent PNGs look dark in dark-mode phone galleries, but appear crystal clear on white PDFs & Docs. Use <strong>White Background JPG</strong> for online forms.</p>
+
           <a href="pdf-signer-compressor.html" class="mt-3 w-full text-center py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-blue-300 font-semibold">✍️ Next Step: Place This Signature onto a PDF →</a>
         </div>
       </div>
@@ -110,11 +125,11 @@
       <p>Pasting a regular phone photo of your signature onto a Word document, PDF contract, or invoice leaves an ugly grey rectangle around your name. ZupFile's Transparent Signature Extractor removes paper shadows and ruled lines, converting your handwriting into a clean, auto-trimmed PNG with true alpha transparency.</p>
       <ol class="list-decimal pl-5 space-y-1.5">
         <li><strong>Sign & Snap a Photo:</strong> Write your signature using a dark blue or black pen and upload the photo above.</li>
-        <li><strong>Crop & Clean Shadows:</strong> Use the crop sliders to trim away extra paper or fingers, then adjust the Shadow & Line Cleanup bar until the checkerboard background appears cleanly behind your ink.</li>
-        <li><strong>Enhance Ink & Download:</strong> Switch to Jet Black or Royal Blue ink for crisp contrast, then download your auto-trimmed transparent PNG ready for PDFs, Docs, or government forms.</li>
+        <li><strong>Crop & Clean Shadows:</strong> Use the crop sliders to trim away extra paper or fingers, enable <em>Remove Notebook Ruled Lines</em> if signed on lined paper, and adjust the cleanup bar.</li>
+        <li><strong>Enhance Ink & Download:</strong> Switch to Jet Black or Royal Blue ink for crisp contrast, then download either a Transparent PNG (for PDFs/Docs) or a White Background JPG (for online forms).</li>
       </ol>
       <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
-      <p><strong>Can I sign directly on my phone screen instead of uploading paper?</strong> Yes—use the white drawing pad in Option B to sign with your finger or stylus and export a transparent PNG instantly.</p>
+      <p><strong>Why does my transparent PNG look black in my phone gallery?</strong> Phone galleries display transparent pixels on a dark background in dark mode. When you place that PNG onto a white PDF or Word document, the background is completely invisible. If you need a visible white background for exam or government forms, click <em>Download White Background JPG</em>.</p>
       <p><strong>Is my signature saved on ZupFile servers?</strong> Never. All pixel processing runs offline inside your web browser.</p>
     </article>
   </main>
@@ -253,6 +268,7 @@
       if (mode === 'draw') { copyPadToOutput(); return; }
       if (!sigImg) return;
 
+      const removeLines = document.getElementById('remove-lines').checked;
       const cTop = Number(document.getElementById('crop-top').value);
       const cBottom = Number(document.getElementById('crop-bottom').value);
       const cLeft = Number(document.getElementById('crop-left').value);
@@ -275,7 +291,6 @@
       workCanvas.height = h;
       const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
 
-      // Fix: Fill white first so already-transparent PNG uploads don't turn solid black
       wCtx.fillStyle = '#ffffff';
       wCtx.fillRect(0, 0, w, h);
       wCtx.drawImage(sigImg, sx, sy, sw, sh, 0, 0, w, h);
@@ -293,7 +308,25 @@
       boxBlur(lum, blurA, w, h, radius);
       boxBlur(blurA, blurB, w, h, radius);
 
+      let bgR = null, bgG = null, bgB = null;
+      if (removeLines) {
+        const rArr = new Float32Array(len), gArr = new Float32Array(len), bArr = new Float32Array(len);
+        for (let i = 0; i < len; i++) {
+          const idx = i * 4;
+          rArr[i] = d[idx];
+          gArr[i] = d[idx + 1];
+          bArr[i] = d[idx + 2];
+        }
+        bgR = new Float32Array(len);
+        bgG = new Float32Array(len);
+        bgB = new Float32Array(len);
+        boxBlur(rArr, bgR, w, h, radius);
+        boxBlur(gArr, bgG, w, h, radius);
+        boxBlur(bArr, bgB, w, h, radius);
+      }
+
       const cutoff = 225 - (sens * 0.95), feather = 16;
+      const minBlue = 4 + (sens * 0.18);
       const rC = inkMode === '#1d4ed8' ? 29 : 15;
       const gC = inkMode === '#1d4ed8' ? 78 : 23;
       const bC = inkMode === '#1d4ed8' ? 216 : 42;
@@ -302,18 +335,35 @@
         const idx = i * 4;
         const bg = Math.max(45, blurB[i]);
         const normLum = (lum[i] / bg) * 235;
-        if (normLum >= cutoff) {
+        const lumCut = removeLines ? cutoff + 14 : cutoff;
+
+        if (normLum >= lumCut) {
           d[idx + 3] = 0;
-        } else {
-          let alpha = Math.min(1, (cutoff - normLum) / feather);
-          alpha = alpha * alpha * (3 - 2 * alpha);
-          if (inkMode !== 'original') {
-            d[idx] = rC;
-            d[idx + 1] = gC;
-            d[idx + 2] = bC;
-          }
-          d[idx + 3] = Math.round(alpha * 255);
+          continue;
         }
+
+        let alpha = Math.min(1, (lumCut - normLum) / feather);
+        if (removeLines) {
+          const rN = (d[idx] / Math.max(40, bgR[i])) * 235;
+          const gN = (d[idx + 1] / Math.max(40, bgG[i])) * 235;
+          const bN = (d[idx + 2] / Math.max(40, bgB[i])) * 235;
+          const blueExcess = bN - (rN * 0.65 + gN * 0.35);
+          if (blueExcess <= minBlue) {
+            d[idx + 3] = 0;
+            continue;
+          }
+          const blueAlpha = Math.min(1,
+                                      (blueExcess - minBlue) / 10);
+          alpha = Math.min(alpha, blueAlpha);
+        }
+
+        alpha = alpha * alpha * (3 - 2 * alpha);
+        if (inkMode !== 'original') {
+          d[idx] = rC;
+          d[idx + 1] = gC;
+          d[idx + 2] = bC;
+        }
+        d[idx + 3] = Math.round(alpha * 255);
       }
       wCtx.putImageData(imgData, 0, 0);
       autoTrimAndRender(workCanvas);
@@ -346,7 +396,6 @@
       pad.setPointerCapture(e.pointerId);
 
       const p = getPos(e);
-      // Fix: Draw a crisp dot immediately on tap (for 'i' dots and periods)
       pCtx.beginPath();
       pCtx.arc(p.x, p.y, pCtx.lineWidth / 2, 0, Math.PI * 2);
       pCtx.fill();
@@ -394,30 +443,46 @@
     }
 
     function clearPad() {
-      pCtx
-            pCtx.clearRect(0, 0, pad.width, pad.height);
+      pCtx.clearRect(0, 0, pad.width, pad.height);
       outCanvas.width = 500;
       outCanvas.height = 220;
       outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
       hasSignature = false;
     }
 
-    function downloadSig() {
+    function downloadSig(format) {
       if (!hasSignature) return alert('Please upload or draw a signature first!');
-      outCanvas.toBlob((blob) => {
+
+      let exportCanvas = outCanvas;
+      let mime = 'image/png';
+      let filename = 'zupfile-transparent-signature.png';
+
+      if (format === 'jpg') {
+        const margin = 20;
+        const whiteCanvas = document.createElement('canvas');
+        whiteCanvas.width = outCanvas.width + margin * 2;
+        whiteCanvas.height = outCanvas.height + margin * 2;
+        const ctx = whiteCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, whiteCanvas.width, whiteCanvas.height);
+        ctx.drawImage(outCanvas, margin, margin);
+        exportCanvas = whiteCanvas;
+        mime = 'image/jpeg';
+        filename = 'zupfile-white-bg-signature.jpg';
+      }
+
+      exportCanvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = 'zupfile-transparent-signature.png';
+        link.download = filename;
         link.href = url;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 3000);
-      }, 'image/png');
+      }, mime, 0.95);
     }
   </script>
 </body>
 </html>
-
-      

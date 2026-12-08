@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Photo GPS & EXIF Metadata Remover Online (Privacy Cleaner) — ZupFile</title>
-  <meta name="description" content="Strip hidden GPS location coordinates, camera serial numbers, timestamps, and EXIF metadata from photos before sharing online. 100% browser-based." />
+  <title>Free Photo GPS & EXIF Metadata Viewer & Remover Online — ZupFile</title>
+  <meta name="description" content="Inspect and strip hidden GPS location coordinates, camera model, timestamps, and EXIF metadata from photos before sharing online with zero quality loss. 100% browser-based." />
+  <link rel="canonical" href="https://zupfile.pages.dev/photo-gps-cleaner.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -24,18 +25,19 @@
   </header>
 
   <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+    <!-- AD SPACE 1 (Remove 'hidden' when AdSense is approved) -->
+    <div class="hidden w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500"></div>
 
     <div class="text-center max-w-2xl mx-auto">
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Photo GPS & EXIF Privacy Cleaner</h1>
-      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Erase hidden GPS coordinates, home address tags, camera model, and timestamps from your photos before posting online.</p>
-      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">🔒 100% Safe & Private: Metadata is wiped inside your browser—zero server uploads.</div>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Inspect and erase hidden GPS coordinates, camera model, software, and timestamps from your photos while preserving full HD quality.</p>
+      <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">🔒 100% Safe & Private: Metadata is scanned and wiped inside your browser—zero server uploads.</div>
     </div>
 
     <section class="glass rounded-2xl p-5 sm:p-6 space-y-5">
       <div class="grid sm:grid-cols-2 gap-4 items-end">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Select Photos to Clean (Single or Multiple)</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Select Photos to Inspect & Clean</label>
           <input type="file" id="exif-input" accept="image/*" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
         </div>
         <div class="flex flex-wrap gap-2.5 sm:justify-end">
@@ -44,21 +46,24 @@
         </div>
       </div>
 
+      <div id="scan-preview" class="hidden space-y-2"></div>
       <div id="clean-results" class="space-y-2"></div>
     </section>
 
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
-          <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+    <!-- AD SPACE 2 (Remove 'hidden' when AdSense is approved) -->
+    <div class="hidden w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500"></div>
+
+    <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">Why You Should Remove GPS & EXIF Data Before Sharing Photos</h2>
-      <p>Every time you snap a picture on an iPhone or Android smartphone, your camera embeds invisible EXIF metadata inside the file—including exact GPS latitude/longitude coordinates of your home, office, or child's school, plus device serial numbers and timestamps. ZupFile's Photo GPS & EXIF Privacy Cleaner re-encodes the pure pixel layer to strip 100% of hidden tracking tags.</p>
+      <p>Every time you snap a picture on an iPhone or Android smartphone, your camera embeds invisible EXIF metadata—including exact GPS coordinates, device model, and timestamps. ZupFile reveals what hidden data is inside your photo and removes 100% of tracking tags while keeping full HD clarity.</p>
       <ol class="list-decimal pl-5 space-y-1.5">
-        <li><strong>Select Your Photos:</strong> Choose one or multiple images you plan to post on marketplaces, forums, dating apps, or cloud folders.</li>
-        <li><strong>Wipe Metadata Locally:</strong> Click <em>Scrub GPS & EXIF Data</em> to generate fresh, clean image copies devoid of GPS, XMP, and IPTC tags.</li>
-        <li><strong>Download Safe Copies:</strong> Save individual cleaned images or download the entire sanitized batch as a single ZIP archive.</li>
+        <li><strong>Select & Inspect:</strong> Choose one or multiple photos to immediately view hidden GPS, camera, and timestamp tags.</li>
+        <li><strong>Wipe Metadata Locally:</strong> Click <em>Scrub GPS & EXIF Data</em> to strip GPS, EXIF, XMP, and IPTC tags directly in your browser.</li>
+        <li><strong>Download Safe HD Copies:</strong> Save individual cleaned images or download the entire batch as a ZIP file.</li>
       </ol>
       <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
-      <p><strong>Does removing EXIF data lower photo resolution?</strong> No. ZupFile keeps your exact original width and height in pixels while stripping only the hidden metadata header.</p>
-      <p><strong>Do you ever see my original GPS location?</strong> Never. All processing runs offline inside your device browser.</p>
+      <p><strong>Does removing EXIF data lower photo quality?</strong> No. ZupFile strips JPEG metadata losslessly whenever possible and always preserves your exact original pixel dimensions.</p>
+      <p><strong>Do you ever see my GPS location?</strong> Never. Both scanning and cleaning run 100% offline inside your browser.</p>
     </article>
   </main>
 
@@ -71,64 +76,290 @@
 
   <script>
     let cleanedList = [];
+    const scannedMetaMap = new Map();
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const clearUrls = () => { cleanedList.forEach((f) => f.url && URL.revokeObjectURL(f.url)); cleanedList = []; };
+
+    function readAscii(v, off, n) {
+      if (off < 0 || off + n > v.byteLength) return '';
+      let s = '';
+      for (let i = 0; i < n; i++) {
+        const c = v.getUint8(off + i);
+        if (c === 0) break;
+        if (c >= 32 && c <= 126) s += String.fromCharCode(c);
+      }
+      return s.trim();
+    }
+
+    function readExifStr(v, tiff, off, le) {
+      if (v.getUint16(off + 2, le) !== 2) return '';
+      const n = v.getUint32(off + 4, le);
+      if (n <= 0 || n > 256) return '';
+      return readAscii(v, n <= 4 ? off + 8 : tiff + v.getUint32(off + 8, le), n);
+    }
+
+    function readRat3(v, tiff, off, le) {
+      const t = v.getUint16(off + 2, le), n = v.getUint32(off + 4, le);
+      if ((t !== 5 && t !== 10) || n < 3) return null;
+      const p = tiff + v.getUint32(off + 8, le);
+      if (p < 0 || p + 24 > v.byteLength) return null;
+      const a = [];
+      for (let i = 0; i < 3; i++) {
+        const num = t === 10 ? v.getInt32(p + i * 8, le) : v.getUint32(p + i * 8, le);
+        const den = t === 10 ? v.getInt32(p + i * 8 + 4, le) : v.getUint32(p + i * 8 + 4, le);
+        if (!den) return null;
+        a.push(num / den);
+      }
+      return a[0] + a[1] / 60 + a[2] / 3600;
+    }
+
+    function parseExif(v, start, len) {
+      const r = { make: '', model: '', software: '', dateTime: '', gps: '', orientation: 1 };
+      if (len < 14 || start + 6 > v.byteLength || readAscii(v, start, 6) !== 'Exif') return r;
+      const tiff = start + 6;
+      if (tiff + 8 > v.byteLength) return r;
+      const bo = v.getUint16(tiff, false), le = bo === 0x4949;
+      if ((!le && bo !== 0x4D4D) || v.getUint16(tiff + 2, le) !== 0x002A) return r;
+      const ifd0 = tiff + v.getUint32(tiff + 4, le);
+      if (ifd0 + 2 > v.byteLength) return r;
+
+      let exifOff = 0, gpsOff = 0;
+      const cnt = v.getUint16(ifd0, le);
+      for (let i = 0; i < cnt; i++) {
+        const o = ifd0 + 2 + i * 12;
+        if (o + 12 > v.byteLength) break;
+        const tag = v.getUint16(o, le);
+        if (tag === 0x010F) r.make = readExifStr(v, tiff, o, le);
+        else if (tag === 0x0110) r.model = readExifStr(v, tiff, o, le);
+        else if (tag === 0x0112) r.orientation = v.getUint16(o + 8, le);
+        else if (tag === 0x0131) r.software = readExifStr(v, tiff, o, le);
+        else if (tag === 0x0132) r.dateTime = readExifStr(v, tiff, o, le);
+        else if (tag === 0x8769) exifOff = v.getUint32(o + 8, le);
+        else if (tag === 0x8825) gpsOff = v.getUint32(o + 8, le);
+      }
+
+      if (exifOff && tiff + exifOff + 2 <= v.byteLength) {
+        const sub = tiff + exifOff, n = v.getUint16(sub, le);
+        for (let i = 0; i < n; i++) {
+          const o = sub + 2 + i * 12;
+          if (o + 12 > v.byteLength) break;
+          const tag = v.getUint16(o, le);
+          if (tag === 0x9003 || tag === 0x9004) { const dt = readExifStr(v, tiff, o, le); if (dt) { r.dateTime = dt; break; } }
+        }
+      }
+
+      if (gpsOff && tiff + gpsOff + 2 <= v.byteLength) {
+        const g = tiff + gpsOff, n = v.getUint16(g, le);
+        let latR = 'N', lonR = 'E', lat = null, lon = null;
+        for (let i = 0; i < n; i++) {
+          const o = g + 2 + i * 12;
+          if (o + 12 > v.byteLength) break;
+          const tag = v.getUint16(o, le);
+          if (tag === 0x0001) latR = readExifStr(v, tiff, o, le) || 'N';
+          else if (tag === 0x0002) lat = readRat3(v, tiff, o, le);
+          else if (tag === 0x0003) lonR = readExifStr(v, tiff, o, le) || 'E';
+          else if (tag === 0x0004) lon = readRat3(v, tiff, o, le);
+        }
+        if (lat !== null && lon !== null && !Number.isNaN(lat) && !Number.isNaN(lon)) {
+          r.gps = `${Math.abs(lat).toFixed(4)}° ${latR}, ${Math.abs(lon).toFixed(4)}° ${lonR}`;
+        }
+      }
+      return r;
+    }
+
+    async function inspectMeta(file) {
+      const m = { gps: '', camera: '', dateTime: '', software: '', extraTags: [] };
+      try {
+        const buf = await file.arrayBuffer(), b = new Uint8Array(buf), v = new DataView(buf), ex = new Set();
+        if (b.length >= 4 && v.getUint16(0, false) === 0xFFD8) {
+          let off = 2;
+          while (off < b.length) {
+            if (b[off] !== 0xFF) break;
+            while (off < b.length && b[off] === 0xFF) off++;
+            if (off >= b.length) break;
+            const mk = b[off++];
+            if (mk === 0xDA || mk === 0xD9) break;
+            if ((mk >= 0xD0 && mk <= 0xD7) || mk === 0x01) continue;
+            if (off + 2 > b.length) break;
+            const len = v.getUint16(off, false);
+            if (len < 2 || off + len > b.length) break;
+            if (mk === 0xE1) {
+              const hdr = readAscii(v, off + 2, Math.min(29, len - 2));
+              if (hdr.startsWith('Exif')) {
+                const p = parseExif(v, off + 2, len - 2);
+                if (p.gps) m.gps = p.gps;
+                if (p.make || p.model) m.camera = (p.model && p.make && p.model.toLowerCase().includes(p.make.toLowerCase())) ? p.model : [p.make, p.model].filter(Boolean).join(' ');
+                if (p.dateTime) m.dateTime = p.dateTime;
+                if (p.software) m.software = p.software;
+                if (!p.gps && !p.make && !p.model && !p.dateTime) ex.add('EXIF Header');
+              } else if (hdr.includes('ns.adobe.com/xap')) ex.add('XMP Data');
+            } else if (mk === 0xED) ex.add('IPTC / Photoshop');
+            else if (mk === 0xFE) ex.add('File Comment');
+            off += len;
+          }
+        } else if (b.length >= 16 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
+          let off = 8;
+          while (off + 12 <= b.length) {
+            const len = v.getUint32(off, false), tp = readAscii(v, off + 4, 4);
+            if (len < 0 || off + 12 + len > b.length) break;
+            if (tp === 'eXIf') ex.add('PNG EXIF');
+            else if (tp === 'tEXt' || tp === 'iTXt' || tp === 'zTXt') ex.add('PNG Text Metadata');
+            if (tp === 'IEND') break;
+            off += 12 + len;
+          }
+        }
+        m.extraTags = Array.from(ex);
+      } catch (e) {}
+      return m;
+    }
+
+    document.getElementById('exif-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      const scanBox = document.getElementById('scan-preview');
+      clearUrls(); scannedMetaMap.clear();
+      document.getElementById('clean-results').innerHTML = '';
+      document.getElementById('clean-zip-btn').classList.add('hidden');
+      if (!files.length) { scanBox.classList.add('hidden'); scanBox.innerHTML = ''; return; }
+
+      scanBox.classList.remove('hidden');
+      scanBox.innerHTML = '<p class="text-xs text-blue-400">Scanning photos for hidden GPS, camera & EXIF data...</p>';
+
+      const cards = [];
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i], info = await inspectMeta(f);
+        scannedMetaMap.set(i, info);
+        const badges = [];
+        if (info.gps) badges.push(`<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold">📍 GPS: ${esc(info.gps)}</span>`);
+        if (info.camera) badges.push(`<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300">📷 ${esc(info.camera)}</span>`);
+        if (info.dateTime) badges.push(`<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300">🕒 ${esc(info.dateTime)}</span>`);
+        if (info.software) badges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300">💻 ${esc(info.software)}</span>`);
+        if (info.extraTags.length) badges.push(`<span class="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-300">🏷️ ${esc(info.extraTags.join(', '))}</span>`);
+
+        cards.push(`
+          <div class="p-3 rounded-xl bg-slate-950/80 border ${info.gps ? 'border-rose-500/40' : 'border-slate-800'} text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-white truncate">${esc(f.name)}</p>
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">${(f.size / 1024).toFixed(1)} KB</span>
+            </div>
+            ${badges.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${badges.join('')}</div>` : '<p class="text-emerald-400 mt-1">✓ No GPS or EXIF tags detected (You can still scrub for a fresh copy)</p>'}
+          </div>
+        `);
+      }
+      scanBox.innerHTML = `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Detected Hidden Metadata (Before Cleaning)</p>${cards.join('')}`;
+    });
+
+    const isIcc = (b, s, len) => len >= 14 && 'ICC_PROFILE\0'.split('').every((c, i) => b[s + i] === c.charCodeAt(0));
+
+    function stripJpegLossless(buf) {
+      const b = new Uint8Array(buf), v = new DataView(buf);
+      if (b.length < 4 || v.getUint16(0, false) !== 0xFFD8) return null;
+      const out = [b.subarray(0, 2)];
+      let off = 2;
+      while (off < b.length) {
+        if (b[off] !== 0xFF) return null;
+        while (off < b.length && b[off] === 0xFF) off++;
+        if (off >= b.length) break;
+        const mk = b[off++];
+        if (mk === 0xD9) { out.push(new Uint8Array([0xFF, 0xD9])); break; }
+        if (mk === 0xDA) { out.push(new Uint8Array([0xFF, 0xDA]), b.subarray(off)); return new Blob(out, { type: 'image/jpeg' }); }
+        if ((mk >= 0xD0 && mk <= 0xD7) || mk === 0x01) { out.push(new Uint8Array([0xFF, mk])); continue; }
+        if (off + 2 > b.length) return null;
+        const len = v.getUint16(off, false);
+        if (len < 2 || off + len > b.length) return null;
+        if (mk === 0xE1) {
+          const ori = parseExif(v, off + 2, len - 2).orientation;
+          if (ori > 1 && ori <= 8) return null;
+        } else if (mk === 0xE2) {
+          if (isIcc(b, off + 2, len)) out.push(new Uint8Array([0xFF, mk]), b.subarray(off, off + len));
+        } else if (!((mk >= 0xE3 && mk <= 0xEF) || mk === 0xFE)) {
+          out.push(new Uint8Array([0xFF, mk]), b.subarray(off, off + len));
+        }
+        off += len;
+      }
+      return null;
+    }
+
+    async function stripMetadata(file) {
+      const base = file.name.replace(/\.[^/.]+$/, '');
+      const isJpg = file.type === 'image/jpeg' || /\.(jpe?g)$/i.test(file.name);
+      const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+      const isWebp = file.type === 'image/webp' || /\.webp$/i.test(file.name);
+
+      if (isJpg) {
+        try {
+          const blob = stripJpegLossless(await file.arrayBuffer());
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { URL.revokeObjectURL(url); rej(); }; i.src = url; });
+            return { name: `${base}-clean.jpg`, blob, url, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height, mode: '100% Lossless HD' };
+          }
+        } catch (e) {}
+      }
+
+      const srcUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Unsupported')); i.src = srcUrl; });
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const mime = isPng ? 'image/png' : (isWebp ? 'image/webp' : 'image/jpeg');
+        const ext = isPng ? 'png' : (isWebp ? 'webp' : 'jpg');
+        const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Export failed'))), mime, isPng ? undefined : 0.98));
+        return { name: `${base}-clean.${ext}`, blob, url: URL.createObjectURL(blob), width: c.width, height: c.height, mode: isPng ? 'Lossless PNG HD' : 'Full-Res HD' };
+      } finally {
+        URL.revokeObjectURL(srcUrl);
+      }
+    }
 
     async function cleanAllPhotos() {
       const files = Array.from(document.getElementById('exif-input').files || []);
       if (!files.length) return alert('Please select at least one photo first!');
-      const box = document.getElementById('clean-results');
-      box.innerHTML = '<p class="text-xs text-blue-400">Scrubbing hidden EXIF & GPS tags...</p>';
-      cleanedList = [];
+      const box = document.getElementById('clean-results'), zipBtn = document.getElementById('clean-zip-btn');
+      zipBtn.classList.add('hidden'); clearUrls();
+      box.innerHTML = '<p class="text-xs text-blue-400">Scrubbing hidden EXIF & GPS tags in HD...</p>';
 
-      for (const file of files) {
-        const item = await stripMetadata(file);
-        cleanedList.push(item);
+      const rows = [];
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i], prev = scannedMetaMap.get(i);
+        try {
+          const item = await stripMetadata(f);
+          cleanedList.push(item);
+          const safe = esc(item.name), wiped = [];
+          if (prev) {
+            if (prev.gps) wiped.push('GPS');
+            if (prev.camera) wiped.push('Camera');
+            if (prev.dateTime) wiped.push('Timestamp');
+            if (prev.software) wiped.push('Software');
+            if (prev.extraTags.length) wiped.push(...prev.extraTags);
+          }
+          rows.push(`
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 text-xs">
+              <div class="truncate">
+                <p class="font-bold text-white truncate">${safe}</p>
+                <p class="text-emerald-400 mt-0.5">✓ ${wiped.length ? 'Wiped: ' + esc(wiped.join(', ')) : 'All Metadata Stripped'} • ${item.mode} • ${item.width}×${item.height} px • ${(item.blob.size / 1024).toFixed(1)} KB</p>
+              </div>
+              <a href="${item.url}" download="${safe}" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold whitespace-nowrap">⬇ Save Clean</a>
+            </div>
+          `);
+        } catch (err) {
+                    rows.push(`<div class="p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-xs text-rose-300">✕ Could not clean <strong>${esc(f.name)}</strong> (unsupported or corrupted file).</div>`);
+        }
       }
-
-      box.innerHTML = cleanedList.map((f) => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs">
-          <div class="truncate">
-            <p class="font-bold text-white truncate">${f.name}</p>
-            <p class="text-emerald-400 mt-0.5">✓ GPS, Camera & EXIF Wiped • ${f.width}×${f.height} px • ${(f.blob.size / 1024).toFixed(1)} KB</p>
-          </div>
-          <a href="${f.url}" download="${f.name}" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold whitespace-nowrap">⬇ Save Clean</a>
-        </div>
-      `).join('');
-
-      document.getElementById('clean-zip-btn').classList.remove('hidden');
-    }
-
-    function stripMetadata(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = img.width; canvas.height = img.height;
-            canvas.getContext('2d').drawImage(img, 0, 0);
-            const isPng = file.type === 'image/png';
-            const mime = isPng ? 'image/png' : 'image/jpeg';
-            canvas.toBlob((blob) => {
-              const base = file.name.replace(/\.[^/.]+$/, '');
-              const name = `${base}-clean.${isPng ? 'png' : 'jpg'}`;
-              resolve({ name, blob, url: URL.createObjectURL(blob), width: img.width, height: img.height });
-            }, mime, 0.95);
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+      box.innerHTML = `<p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Cleaned Photos Ready (100% Privacy Safe)</p>${rows.join('')}`;
+      if (cleanedList.length) zipBtn.classList.remove('hidden');
     }
 
     async function downloadCleanZip() {
       if (!cleanedList.length) return;
       const zip = new JSZip();
       cleanedList.forEach((f) => zip.file(f.name, f.blob));
-      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(content);
-      a.download = 'zupfile-gps-cleaned-photos.zip';
-      a.click();
+      a.href = url; a.download = 'zupfile-gps-cleaned-photos.zip'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
   </script>
 </body>

@@ -88,7 +88,7 @@
             <div class="flex justify-between text-xs text-slate-300 mb-1">
               <span>Zoom</span><span id="zoom-val" class="font-bold text-indigo-400">100%</span>
             </div>
-            <input id="zoom-range" type="range" min="50" max="220" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+            <input id="zoom-range" type="range" min="50" max="400" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
           </div>
 
           <div>
@@ -101,11 +101,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Left / Right</span>
-              <input id="offset-x" type="range" min="-200" max="200" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
             </div>
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Up / Down</span>
-              <input id="offset-y" type="range" min="-200" max="200" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
             </div>
           </div>
 
@@ -364,11 +364,11 @@
       document.getElementById('zoom-val').innerText = snappedZoom + '%';
       document.getElementById('bright-val').innerText = bright + '%';
 
-      const baseScale = Math.max(w / source.width, h / source.height) * zoom * 0.92;
+      const baseScale = Math.max(w / source.width, h / source.height) * zoom;
       const drawW = source.width * baseScale;
       const drawH = source.height * baseScale;
-      const dx = (w - drawW) / 2 + offX;
-      const dy = (h - drawH) / 2 + offY + (h * 0.03);
+      const dx = (w - drawW) / 2 + (offX * zoom);
+      const dy = (drawH > h ? (h - drawH) * 0.08 : (h - drawH) / 2) + (offY * zoom);
 
       ctx.save();
       ctx.filter = `brightness(${bright}%) contrast(103%)`;
@@ -389,5 +389,5 @@
     }
   </script>
 </body>
-  </html>
-                                 
+            </html>
+            

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free PDF Signer, Image to PDF & PDF Compressor Under 100KB — ZupFile</title>
   <meta name="description" content="Sign any PDF online with your transparent signature, merge photos into a PDF, and compress PDF file size under 100KB inside your browser." />
+  <link rel="canonical" href="https://zupfile.pages.dev/pdf-signer-compressor.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -25,7 +26,10 @@
   </header>
 
   <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+    <!-- AD SPACE 1 (Remove 'hidden' when AdSense is approved) -->
+    <div class="hidden w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+      <!-- Paste AdSense Top Banner Code Here -->
+    </div>
 
     <div class="text-center max-w-2xl mx-auto">
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white">PDF Signer & Size Compressor</h1>
@@ -38,7 +42,7 @@
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Upload PDF (or Multiple Images to Merge)</label>
-            <input type="file" id="doc-input" accept="application/pdf,image/*" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+            <input type="file" id="doc-input" accept=".pdf,application/pdf,.jpg,.jpeg,.png,.webp" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
           </div>
 
           <div>
@@ -76,12 +80,12 @@
         </div>
 
         <div class="flex flex-col items-center justify-center bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
-          <div class="flex items-center justify-between w-full mb-2 text-xs text-slate-400">
-            <span>Page Preview (Signature applies on active page)</span>
-            <div class="space-x-2">
-              <button type="button" onclick="changePage(-1)" class="px-2 py-1 rounded bg-slate-800 text-white">◀</button>
-              <span id="page-indicator">0 / 0</span>
-              <button type="button" onclick="changePage(1)" class="px-2 py-1 rounded bg-slate-800 text-white">▶</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 w-full mb-3 text-xs text-slate-400">
+            <span class="leading-snug">Page Preview (Signature applies on active page)</span>
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+              <button type="button" onclick="changePage(-1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">◀</button>
+              <span id="page-indicator" class="font-semibold text-slate-200 min-w-[42px] text-center">0 / 0</span>
+              <button type="button" onclick="changePage(1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">▶</button>
             </div>
           </div>
           <div class="rounded-lg overflow-hidden border border-slate-700 bg-white">
@@ -91,8 +95,12 @@
       </div>
     </section>
 
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
-      <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+    <!-- AD SPACE 2 (Remove 'hidden' when AdSense is approved) -->
+    <div class="hidden w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">
+      <!-- Paste AdSense Below Tool Banner Code Here -->
+    </div>
+
+    <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">How to Sign a PDF & Compress File Size Under 100KB Online</h2>
       <p>Online visa applications, bank portals, university admissions, and job sites strictly reject PDF files over 100KB or 200KB, and printing a document just to sign and re-scan it wastes time. ZupFile lets you place your transparent signature onto any PDF or combine scanned images into a single compressed PDF right inside your browser.</p>
       <ol class="list-decimal pl-5 space-y-1.5">
@@ -118,47 +126,98 @@
     let pageImages = [], currentIdx = 0, sigOverlayImg = null;
     const canvas = document.getElementById('pdf-canvas');
     const ctx = canvas.getContext('2d');
+    const statusEl = document.getElementById('pdf-status');
+
+    function isPdfFile(file) {
+      return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    }
+
+    function isImageFile(file) {
+      return file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
+    }
 
     document.getElementById('doc-input').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      document.getElementById('pdf-status').innerText = 'Loading document pages...';
-      pageImages = []; currentIdx = 0;
 
-      for (const file of files) {
-        if (file.type === 'application/pdf') {
-          const buf = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 1.5 });
+      statusEl.className = 'text-xs text-center text-blue-300';
+      statusEl.innerText = 'Loading document pages...';
+      pageImages = [];
+      currentIdx = 0;
+
+      try {
+        for (const file of files) {
+          if (isPdfFile(file)) {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const vp = page.getViewport({ scale: 1.5 });
+              const off = document.createElement('canvas');
+              off.width = Math.round(vp.width);
+              off.height = Math.round(vp.height);
+              const offCtx = off.getContext('2d');
+              offCtx.fillStyle = '#ffffff';
+              offCtx.fillRect(0, 0, off.width, off.height);
+              await page.render({ canvasContext: offCtx, viewport: vp }).promise;
+              pageImages.push(off);
+            }
+          } else if (isImageFile(file)) {
+            const img = await loadImageFile(file);
             const off = document.createElement('canvas');
-            off.width = vp.width; off.height = vp.height;
-            await page.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
+            off.width = img.naturalWidth || img.width;
+            off.height = img.naturalHeight || img.height;
+            const offCtx = off.getContext('2d');
+            offCtx.fillStyle = '#ffffff';
+            offCtx.fillRect(0, 0, off.width, off.height);
+            offCtx.drawImage(img, 0, 0);
             pageImages.push(off);
           }
-        } else if (file.type.startsWith('image/')) {
-          const img = await loadImageFile(file);
-          const off = document.createElement('canvas');
-          off.width = img.width; off.height = img.height;
-          off.getContext('2d').drawImage(img, 0, 0);
-          pageImages.push(off);
         }
+
+        if (!pageImages.length) {
+          document.getElementById('page-indicator').innerText = '0 / 0';
+          statusEl.className = 'text-xs text-center text-amber-400';
+          statusEl.innerText = 'Unsupported file format. Please select a valid PDF or JPG/PNG/WebP image.';
+          return;
+        }
+
+        statusEl.className = 'text-xs text-center text-emerald-400';
+        statusEl.innerText = `Loaded ${pageImages.length} page(s). Ready to sign or compress.`;
+        renderPreview();
+      } catch (err) {
+        console.error(err);
+        pageImages = [];
+        document.getElementById('page-indicator').innerText = '0 / 0';
+        statusEl.className = 'text-xs text-center text-rose-400';
+        statusEl.innerText = err && err.name === 'PasswordException'
+          ? 'This PDF is password-protected. Please unlock it first.'
+          : 'Could not read this file. Please try another PDF or image.';
       }
-      document.getElementById('pdf-status').innerText = `Loaded ${pageImages.length} page(s).`;
-      renderPreview();
     });
 
     document.getElementById('sig-overlay-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      sigOverlayImg = await loadImageFile(file);
-      renderPreview();
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        sigOverlayImg = await loadImageFile(file);
+        renderPreview();
+      } catch (err) {
+        statusEl.className = 'text-xs text-center text-rose-400';
+        statusEl.innerText = 'Could not load signature image. Please use PNG or JPG.';
+      }
     });
 
     function loadImageFile(file) {
-      return new Promise((res) => {
+      return new Promise((resolve, reject) => {
         const r = new FileReader();
-        r.onload = (ev) => { const i = new Image(); i.onload = () => res(i); i.src = ev.target.result; };
+        r.onload = (ev) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error('Image decode failed'));
+          i.src = ev.target.result;
+        };
+        r.onerror = () => reject(new Error('File read failed'));
         r.readAsDataURL(file);
       });
     }
@@ -173,11 +232,17 @@
       document.getElementById('sx-val').innerText = document.getElementById('sig-x').value + '%';
       document.getElementById('sy-val').innerText = document.getElementById('sig-y').value + '%';
       document.getElementById('sw-val').innerText = document.getElementById('sig-w').value + '%';
-      if (!pageImages.length) return;
+      if (!pageImages.length) {
+        document.getElementById('page-indicator').innerText = '0 / 0';
+        return;
+      }
 
       document.getElementById('page-indicator').innerText = `${currentIdx + 1} / ${pageImages.length}`;
       const src = pageImages[currentIdx];
-      canvas.width = src.width; canvas.height = src.height;
+      canvas.width = src.width;
+      canvas.height = src.height;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(src, 0, 0);
 
       if (sigOverlayImg) {
@@ -191,39 +256,65 @@
 
     async function exportFinalPDF() {
       if (!pageImages.length) return alert('Please upload a PDF or image first!');
-      const { jsPDF } = window.jspdf;
-      const qual = Number(document.getElementById('compress-level').value);
-      const scaleDown = qual <= 0.5 ? 0.65 : (qual <= 0.7 ? 0.85 : 1);
-      let pdf = null;
+      statusEl.className = 'text-xs text-center text-blue-300';
+      statusEl.innerText = 'Generating compressed PDF...';
 
-      for (let i = 0; i < pageImages.length; i++) {
-        const src = pageImages[i];
-        const off = document.createElement('canvas');
-        off.width = Math.round(src.width * scaleDown);
-        off.height = Math.round(src.height * scaleDown);
-        const octx = off.getContext('2d');
-        octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, off.width, off.height);
-        octx.drawImage(src, 0, 0, off.width, off.height);
+      try {
+        const { jsPDF } = window.jspdf;
+        const qual = Number(document.getElementById('compress-level').value);
+        const maxDim = qual <= 0.5 ? 950 : (qual <= 0.7 ? 1400 : 2000);
+        const scaleFactor = qual <= 0.5 ? 0.7 : (qual <= 0.7 ? 0.85 : 1);
+        let pdf = null;
 
-        if (i === currentIdx && sigOverlayImg) {
-          const sw = off.width * (Number(document.getElementById('sig-w').value) / 100);
-          const sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
-          const sx = off.width * (Number(document.getElementById('sig-x').value) / 100);
-          const sy = off.height * (Number(document.getElementById('sig-y').value) / 100);
-          octx.drawImage(sigOverlayImg, sx, sy, sw, sh);
+        for (let i = 0; i < pageImages.length; i++) {
+          const src = pageImages[i];
+          let targetW = Math.round(src.width * scaleFactor);
+          let targetH = Math.round(src.height * scaleFactor);
+
+          const longest = Math.max(targetW, targetH);
+          if (longest > maxDim) {
+            const ratio = maxDim / longest;
+            targetW = Math.round(targetW * ratio);
+            targetH = Math.round(targetH * ratio);
+          }
+
+          const off = document.createElement('canvas');
+          off.width = targetW;
+          off.height = targetH;
+          const octx = off.getContext('2d');
+          octx.fillStyle = '#ffffff';
+          octx.fillRect(0, 0, off.width, off.height);
+          octx.drawImage(src, 0, 0, off.width, off.height);
+
+          if (i === currentIdx && sigOverlayImg) {
+            const sw = off.width * (Number(document.getElementById('sig-w').value) / 100);
+            const sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
+            const sx = off.width * (Number(document.getElementById('sig-x').value) / 100);
+            const sy = off.height * (Number(document.getElementById('sig-y').value) / 100);
+            octx.drawImage(sigOverlayImg, sx, sy, sw, sh);
+          }
+
+          const dataUrl = off.toDataURL('image/jpeg', qual);
+          const orient = off.width > off.height ? 'l' : 'p';
+          if (i === 0) {
+            pdf = new jsPDF({ orientation: orient, unit: 'px', format: [off.width, off.height], hotfixes: ['px_scaling'] });
+          } else {
+            pdf.addPage([off.width, off.height], orient);
+          }
+          pdf.addImage(dataUrl, 'JPEG', 0, 0, off.width, off.height, undefined, 'FAST');
         }
 
-        const dataUrl = off.toDataURL('image/jpeg', qual);
-        const orient = off.width > off.height ? 'l' : 'p';
-        if (i === 0) pdf = new jsPDF({ orientation: orient, unit: 'px', format: [off.width, off.height] });
-        else pdf.addPage([off.width, off.height], orient);
-        pdf.addImage(dataUrl, 'JPEG', 0, 0, off.width, off.height);
+        const blob = pdf.output('blob');
+        statusEl.className = 'text-xs text-center text-emerald-400';
+        statusEl.innerText = `Done! Final PDF size: ${(blob.size / 1024).toFixed(1)} KB`;
+        pdf.save('zupfile-signed-compressed.pdf');
+      } catch (err) {
+        console.error(err);
+        statusEl.className = 'text-xs text-center text-rose-400';
+        statusEl.innerText = 'Error generating PDF. Try a smaller file or fewer pages.';
       }
-
-      const blob = pdf.output('blob');
-      document.getElementById('pdf-status').innerText = `Done! Final PDF size: ${(blob.size / 1024).toFixed(1)} KB`;
-      pdf.save('zupfile-signed-compressed.pdf');
     }
   </script>
 </body>
-</html>
+                                                                                                 </html>
+            

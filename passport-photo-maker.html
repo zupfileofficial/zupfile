@@ -22,16 +22,16 @@
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-6">
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Passport & Visa Photo Maker</h1>
-    <p class="text-slate-400 text-sm mt-1">Auto-remove background, change backdrop color, and crop to official sizes.</p>
+  <main class="max-w-4xl mx-auto px-4 py-4">
+    <h1 class="text-xl sm:text-3xl font-extrabold text-white">Passport & Visa Photo Maker</h1>
+    <p class="text-slate-400 text-xs sm:text-sm mt-1">Auto-remove background, change backdrop color, and crop to official 300 DPI sizes.</p>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
 
       <!-- Left: Preview -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
-        <canvas id="passport-canvas" width="600" height="600" class="w-full max-w-[340px] rounded-xl border border-slate-700 bg-slate-100"></canvas>
-        <p id="ai-status" class="hidden text-xs text-amber-400 mt-3 text-center font-medium"></p>
+        <canvas id="passport-canvas" width="600" height="600" class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+        <p id="ai-status" class="hidden text-xs text-amber-400 mt-2 text-center font-medium"></p>
 
         <div class="grid grid-cols-2 gap-3 w-full mt-4">
           <button onclick="downloadPhoto('jpg')" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">
@@ -68,17 +68,17 @@
         <!-- Background Remove & Colors -->
         <div>
           <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">3. Background</label>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button id="bg-btn" onclick="toggleBgRemove()"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-              ✨ Auto Remove BG: OFF
+              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+              ✨ Remove BG: OFF
             </button>
-            <button onclick="setBgColor('#ffffff')" title="White" class="w-8 h-8 rounded-lg bg-white border-2 border-slate-600"></button>
-            <button onclick="setBgColor('#e0f2fe')" title="Light Blue" class="w-8 h-8 rounded-lg bg-sky-100 border-2 border-slate-600"></button>
-            <button onclick="setBgColor('#2563eb')" title="Blue" class="w-8 h-8 rounded-lg bg-blue-600 border-2 border-slate-600"></button>
-            <button onclick="setBgColor('#cbd5e1')" title="Light Grey" class="w-8 h-8 rounded-lg bg-slate-300 border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#ffffff')" title="White" class="w-7 h-7 rounded-lg bg-white border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#e0f2fe')" title="Light Blue" class="w-7 h-7 rounded-lg bg-sky-100 border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#2563eb')" title="Blue" class="w-7 h-7 rounded-lg bg-blue-600 border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#cbd5e1')" title="Light Grey" class="w-7 h-7 rounded-lg bg-slate-300 border-2 border-slate-600"></button>
             <input type="color" value="#ffffff" oninput="setBgColor(this.value)" title="Custom Color"
-              class="w-8 h-8 rounded-lg bg-transparent border border-slate-600 cursor-pointer" />
+              class="w-7 h-7 rounded-lg bg-transparent border border-slate-600 cursor-pointer" />
           </div>
         </div>
 
@@ -138,7 +138,8 @@
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 26px sans-serif';
+      const fontSize = Math.max(14, Math.round(canvas.width / 20));
+      ctx.font = `bold ${fontSize}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText('Upload Photo to Preview', canvas.width / 2, canvas.height / 2);
     }
@@ -154,6 +155,10 @@
         img.onload = () => {
           uploadedImg = img;
           personCanvas = null;
+          document.getElementById('zoom-range').value = 100;
+          document.getElementById('bright-range').value = 100;
+          document.getElementById('offset-x').value = 0;
+          document.getElementById('offset-y').value = 0;
           if (removeBgEnabled) runSegmentation();
           else renderPassportPhoto();
         };
@@ -173,10 +178,10 @@
 
     function updateBgButton() {
       const btn = document.getElementById('bg-btn');
-      btn.innerText = removeBgEnabled ? '✨ Auto Remove BG: ON' : '✨ Auto Remove BG: OFF';
+      btn.innerText = removeBgEnabled ? '✨ Remove BG: ON' : '✨ Remove BG: OFF';
       btn.className = removeBgEnabled
-        ? 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold'
-        : 'px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold';
+        ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold'
+        : 'px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold';
     }
 
     async function toggleBgRemove() {
@@ -334,6 +339,7 @@
       const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
       canvas.width = w;
       canvas.height = h;
+      canvas.style.aspectRatio = `${w} / ${h}`;
       setSmooth(ctx);
 
       ctx.fillStyle = bgColor;
@@ -382,12 +388,25 @@
         return;
       }
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-      const link = document.createElement('a');
-      link.download = `zupfile-passport-photo.${format === 'png' ? 'png' : 'jpg'}`;
-      link.href = canvas.toDataURL(mime, 0.98);
-      link.click();
+      const filename = `zupfile-passport-photo.${format === 'png' ? 'png' : 'jpg'}`;
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, mime, 0.98);
+      } else {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL(mime, 0.98);
+        link.click();
+      }
     }
   </script>
 </body>
-            </html>
-            
+          </html>
+  

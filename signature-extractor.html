@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Transparent Signature Extractor & Digital Signature Maker — ZupFile</title>
   <meta name="description" content="Convert a photo of your handwritten signature on white paper into a crisp, transparent PNG signature or draw one online for free." />
+  <link rel="canonical" href="https://zupfile.pages.dev/signature-extractor.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
     .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
     .checkerboard { background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #ffffff; }
-    [class*="min-h-[75px]"], [class*="min-h-[90px]"] { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -25,7 +25,7 @@
   </header>
 
   <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-    <div class="w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 1 — Top Banner Slot]</div>
+    <div class="hidden w-full min-h-[75px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500"></div>
 
     <div class="text-center max-w-2xl mx-auto">
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Transparent Signature Extractor</h1>
@@ -38,10 +38,9 @@
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Option A: Upload Signature Photo on Paper</label>
-            <input type="file" id="sig-input" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+            <input type="file" id="sig-input" class="w-full text-xs text-slate-300 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
           </div>
 
-          <!-- Crop Controls -->
           <div id="crop-box" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-blue-400">1. Crop Extra Paper / Fingers</span>
@@ -68,9 +67,9 @@
           </div>
 
           <div>
-            <label class="block text-xs text-slate-400 mb-1">2. Shadow & Line Cleanup: <span id="thresh-val" class="text-white font-bold">50%</span></label>
-            <input type="range" id="thresh-range" min="10" max="90" value="50" oninput="processSignature()" class="w-full accent-blue-500" />
-            <p class="text-[11px] text-slate-400 mt-0.5">Slide right to erase notebook lines & shadows; slide left if thin ink fades.</p>
+            <label class="block text-xs text-slate-400 mb-1">2. Shadow & Line Cleanup: <span id="thresh-val" class="text-white font-bold">62%</span></label>
+            <input type="range" id="thresh-range" min="10" max="90" value="62" oninput="processSignature()" class="w-full accent-blue-500" />
+            <p class="text-[11px] text-slate-400 mt-0.5">Slide right to erase paper shadows & lines; slide left if thin ink fades.</p>
           </div>
 
           <div>
@@ -102,7 +101,8 @@
       </div>
     </section>
 
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
+    <div class="hidden w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500"></div>
+
     <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">How to Make a Transparent Signature PNG from Paper Online</h2>
       <p>Pasting a regular phone photo of your signature onto a Word document, PDF contract, or invoice leaves an ugly grey rectangle around your name. ZupFile's Transparent Signature Extractor removes paper shadows and ruled lines, converting your handwriting into a clean, auto-trimmed PNG with true alpha transparency.</p>
@@ -133,87 +133,70 @@
     pCtx.lineWidth = 3.5; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round'; pCtx.strokeStyle = '#0f172a';
 
     document.getElementById('sig-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          sigImg = img;
-          mode = 'upload';
-          document.getElementById('crop-box').classList.remove('hidden');
-          resetCrop();
-        };
-        img.src = ev.target.result;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        sigImg = img;
+        mode = 'upload';
+        document.getElementById('crop-box').classList.remove('hidden');
+        resetCrop();
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        alert('Please select a valid image file (JPG or PNG).');
+      };
+      img.src = url;
     });
 
     function resetCrop() {
-      document.getElementById('crop-top').value = 0;
-      document.getElementById('crop-bottom').value = 0;
-      document.getElementById('crop-left').value = 0;
-      document.getElementById('crop-right').value = 0;
+      ['crop-top', 'crop-bottom', 'crop-left', 'crop-right'].forEach(id => document.getElementById(id).value = 0);
       processSignature();
     }
 
     function setInk(val) {
       inkMode = val;
-      document.getElementById('ink-orig').className = val === 'original'
-        ? 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white'
-        : 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
-      document.getElementById('ink-black').className = val === '#0f172a'
-        ? 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white'
-        : 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
-      document.getElementById('ink-blue').className = val === '#1d4ed8'
-        ? 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white'
-        : 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
+      const activeCls = 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white';
+      const idleCls = 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
+      document.getElementById('ink-orig').className = val === 'original' ? activeCls : idleCls;
+      document.getElementById('ink-black').className = val === '#0f172a' ? activeCls : idleCls;
+      document.getElementById('ink-blue').className = val === '#1d4ed8' ? activeCls : idleCls;
       processSignature();
     }
 
     function boxBlur(src, dst, w, h, r) {
       const temp = new Float32Array(w * h);
       const inv = 1 / (2 * r + 1);
-
       for (let y = 0; y < h; y++) {
         const row = y * w;
         let sum = 0;
-        for (let k = -r; k <= r; k++) {
-          sum += src[row + Math.max(0, Math.min(w - 1, k))];
-        }
+        for (let k = -r; k <= r; k++) sum += src[row + Math.max(0, Math.min(w - 1, k))];
         for (let x = 0; x < w; x++) {
           temp[row + x] = sum * inv;
-          const addX = Math.min(w - 1, x + r + 1);
-          const remX = Math.max(0, x - r);
-          sum += src[row + addX] - src[row + remX];
+          sum += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
         }
       }
-
       for (let x = 0; x < w; x++) {
         let sum = 0;
-        for (let k = -r; k <= r; k++) {
-          sum += temp[Math.max(0, Math.min(h - 1, k)) * w + x];
-        }
+        for (let k = -r; k <= r; k++) sum += temp[Math.max(0, Math.min(h - 1, k)) * w + x];
         for (let y = 0; y < h; y++) {
           dst[y * w + x] = sum * inv;
-          const addY = Math.min(h - 1, y + r + 1);
-          const remY = Math.max(0, y - r);
-          sum += temp[addY * w + x] - temp[remY * w + x];
+          sum += temp[Math.min(h - 1, y + r + 1) * w + x] - temp[Math.max(0, y - r) * w + x];
         }
       }
     }
 
     function autoTrimAndRender(workCanvas) {
-      const w = workCanvas.width;
-      const h = workCanvas.height;
-      const wCtx = workCanvas.getContext('2d');
-      const data = wCtx.getImageData(0, 0, w, h).data;
-
+      const w = workCanvas.width, h = workCanvas.height;
+      const data = workCanvas.getContext('2d').getImageData(0, 0, w, h).data;
       let minX = w, minY = h, maxX = -1, maxY = -1;
       for (let y = 0; y < h; y++) {
         const row = y * w * 4;
         for (let x = 0; x < w; x++) {
-          if (data[row + x * 4 + 3] > 30) {
+          if (data[row + x * 4 + 3] > 35) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -221,18 +204,13 @@
           }
         }
       }
-
       if (maxX < minX || maxY < minY) {
-        outCanvas.width = w;
-        outCanvas.height = h;
+        outCanvas.width = w; outCanvas.height = h;
         outCtx.clearRect(0, 0, w, h);
         hasSignature = false;
         return;
       }
-
-      const padPx = 14;
-      const cropW = maxX - minX + 1;
-      const cropH = maxY - minY + 1;
+      const padPx = 12, cropW = maxX - minX + 1, cropH = maxY - minY + 1;
       outCanvas.width = cropW + padPx * 2;
       outCanvas.height = cropH + padPx * 2;
       outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
@@ -243,18 +221,13 @@
     function processSignature() {
       const sens = Number(document.getElementById('thresh-range').value);
       document.getElementById('thresh-val').innerText = sens + '%';
-
-      if (mode === 'draw') {
-        copyPadToOutput();
-        return;
-      }
+      if (mode === 'draw') { copyPadToOutput(); return; }
       if (!sigImg) return;
 
       const cTop = Number(document.getElementById('crop-top').value);
       const cBottom = Number(document.getElementById('crop-bottom').value);
       const cLeft = Number(document.getElementById('crop-left').value);
       const cRight = Number(document.getElementById('crop-right').value);
-
       document.getElementById('crop-top-val').innerText = cTop + '%';
       document.getElementById('crop-bottom-val').innerText = cBottom + '%';
       document.getElementById('crop-left-val').innerText = cLeft + '%';
@@ -264,61 +237,45 @@
       const sy = Math.round(sigImg.height * (cTop / 100));
       const sw = Math.max(20, Math.round(sigImg.width * (1 - (cLeft + cRight) / 100)));
       const sh = Math.max(20, Math.round(sigImg.height * (1 - (cTop + cBottom) / 100)));
-
-      const maxDim = 950;
-      const scale = Math.min(1, maxDim / Math.max(sw, sh));
-      const w = Math.round(sw * scale);
-      const h = Math.round(sh * scale);
+      const scale = Math.min(1, 950 / Math.max(sw, sh));
+      const w = Math.round(sw * scale), h = Math.round(sh * scale);
 
       const workCanvas = document.createElement('canvas');
-      workCanvas.width = w;
-      workCanvas.height = h;
+      workCanvas.width = w; workCanvas.height = h;
       const wCtx = workCanvas.getContext('2d');
       wCtx.drawImage(sigImg, sx, sy, sw, sh, 0, 0, w, h);
 
       const imgData = wCtx.getImageData(0, 0, w, h);
-      const d = imgData.data;
-      const len = w * h;
-
+      const d = imgData.data, len = w * h;
       const lum = new Float32Array(len);
       for (let i = 0; i < len; i++) {
         const idx = i * 4;
         lum[i] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
       }
 
-      const blurA = new Float32Array(len);
-      const blurB = new Float32Array(len);
+      const blurA = new Float32Array(len), blurB = new Float32Array(len);
       const radius = Math.max(16, Math.round(Math.max(w, h) / 24));
       boxBlur(lum, blurA, w, h, radius);
       boxBlur(blurA, blurB, w, h, radius);
 
-      const cutoff = 225 - (sens * 0.95);
-      const feather = 18;
-
-      let rC = 15, gC = 23, bC = 42;
-      if (inkMode === '#1d4ed8') { rC = 29; gC = 78; bC = 216; }
+      const cutoff = 225 - (sens * 0.95), feather = 16;
+      const rC = inkMode === '#1d4ed8' ? 29 : 15;
+      const gC = inkMode === '#1d4ed8' ? 78 : 23;
+      const bC = inkMode === '#1d4ed8' ? 216 : 42;
 
       for (let i = 0; i < len; i++) {
         const idx = i * 4;
         const bg = Math.max(45, blurB[i]);
         const normLum = (lum[i] / bg) * 235;
-
         if (normLum >= cutoff) {
           d[idx + 3] = 0;
         } else {
-          let alpha = (cutoff - normLum) / feather;
-          if (alpha > 1) alpha = 1;
+          let alpha = Math.min(1, (cutoff - normLum) / feather);
           alpha = alpha * alpha * (3 - 2 * alpha);
-
-          if (inkMode !== 'original') {
-            d[idx] = rC;
-            d[idx + 1] = gC;
-            d[idx + 2] = bC;
-          }
+          if (inkMode !== 'original') { d[idx] = rC; d[idx + 1] = gC; d[idx + 2] = bC; }
           d[idx + 3] = Math.round(alpha * 255);
         }
       }
-
       wCtx.putImageData(imgData, 0, 0);
       autoTrimAndRender(workCanvas);
     }
@@ -330,39 +287,27 @@
       return { x: (t.clientX - rect.left) * (pad.width / rect.width), y: (t.clientY - rect.top) * (pad.height / rect.height) };
     }
     pad.addEventListener('pointerdown', (e) => {
-      drawing = true;
-      mode = 'draw';
+      drawing = true; mode = 'draw';
       document.getElementById('crop-box').classList.add('hidden');
-      const p = getPos(e);
-      pCtx.beginPath();
-      pCtx.moveTo(p.x, p.y);
+      const p = getPos(e); pCtx.beginPath(); pCtx.moveTo(p.x, p.y);
     });
     pad.addEventListener('pointermove', (e) => {
       if (!drawing) return;
-      const p = getPos(e);
-      pCtx.lineTo(p.x, p.y);
-      pCtx.stroke();
+      const p = getPos(e); pCtx.lineTo(p.x, p.y); pCtx.stroke();
       copyPadToOutput();
     });
     window.addEventListener('pointerup', () => { drawing = false; });
 
     function copyPadToOutput() {
       const workCanvas = document.createElement('canvas');
-      workCanvas.width = pad.width;
-      workCanvas.height = pad.height;
+      workCanvas.width = pad.width; workCanvas.height = pad.height;
       const wCtx = workCanvas.getContext('2d');
       wCtx.drawImage(pad, 0, 0);
-
       if (inkMode !== 'original') {
         const imgData = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
-        const d = imgData.data;
-        const isBlue = inkMode === '#1d4ed8';
+        const d = imgData.data, isBlue = inkMode === '#1d4ed8';
         for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] > 0) {
-            d[i] = isBlue ? 29 : 15;
-            d[i + 1] = isBlue ? 78 : 23;
-            d[i + 2] = isBlue ? 216 : 42;
-          }
+          if (d[i + 3] > 0) { d[i] = isBlue ? 29 : 15; d[i + 1] = isBlue ? 78 : 23; d[i + 2] = isBlue ? 216 : 42; }
         }
         wCtx.putImageData(imgData, 0, 0);
       }
@@ -371,35 +316,24 @@
 
     function clearPad() {
       pCtx.clearRect(0, 0, pad.width, pad.height);
-      outCanvas.width = 500;
-      outCanvas.height = 220;
+      outCanvas.width = 500; outCanvas.height = 220;
       outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
       hasSignature = false;
     }
 
     function downloadSig() {
-      if (!hasSignature) {
-        alert('Please upload or draw a signature first!');
-        return;
-      }
-      if (outCanvas.toBlob) {
-        outCanvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.download = 'zupfile-transparent-signature.png';
-          link.href = url;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }, 'image/png');
-      } else {
+      if (!hasSignature) return alert('Please upload or draw a signature first!');
+      outCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.download = 'zupfile-transparent-signature.png';
-        link.href = outCanvas.toDataURL('image/png');
-        link.click();
-      }
+        link.href = url;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }, 'image/png');
     }
   </script>
 </body>
   </html>
-              
+  

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zupfile.pages.dev/sitemap.xml

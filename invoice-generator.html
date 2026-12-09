@@ -71,7 +71,6 @@
           <button type="button" onclick="addRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">+ Add Item</button>
         </div>
 
-        <!-- Column labels for mobile & desktop clarity -->
         <div class="grid grid-cols-12 gap-2 text-[11px] font-semibold text-slate-400 px-1 pt-1">
           <span class="col-span-6">Item / Service</span>
           <span class="col-span-2">Qty</span>
@@ -102,7 +101,7 @@
 
       <div class="grid sm:grid-cols-2 gap-3">
         <button type="button" onclick="downloadInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">⬇ Download Official PDF Invoice</button>
-        <button type="button" onclick="shareInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg transition">📤 Share / Send PDF </button>
+        <button type="button" onclick="shareInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg transition">📤 Share / Send PDF</button>
       </div>
 
       <div id="download-status" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-xs text-emerald-300 leading-relaxed"></div>
@@ -231,8 +230,7 @@
     function downloadInvoicePDF() {
       const { doc, filename } = createInvoicePDF();
       doc.save(filename);
-      showStatus(`✅ <strong>${filename}</strong> downloaded! Open <strong>My Files → Downloads</strong> (or Chrome Downloads) to view it, or tap <strong>Share / Send PDF</strong> to send via Email, WhatsApp, or other apps.showStatus(`✅ <strong>${filename}</strong> downloaded! Open <strong>My Files → Downloads</strong> (or Chrome Downloads) to view it, or tap <strong>Share / Send PDF</strong> to send via Email, WhatsApp, or other apps.`);
-    
+      showStatus(`✅ <strong>${filename}</strong> downloaded! Open <strong>My Files → Downloads</strong> (or Chrome Downloads) to view it, or tap <strong>Share / Send PDF</strong> to send via Email, WhatsApp, or other apps.`);
     }
 
     async function shareInvoicePDF() {

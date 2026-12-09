@@ -11,7 +11,6 @@
     body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
     .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
     [class*="min-h-[75px]"], [class*="min-h-[90px]"] { display: none !important; }
-    
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -37,15 +36,15 @@
     <section class="glass rounded-2xl p-5 sm:p-6 space-y-5">
       <div class="grid sm:grid-cols-3 gap-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Invoice #</label>
+          <label for="inv-num" class="block text-xs text-slate-400 mb-1">Invoice #</label>
           <input type="text" id="inv-num" value="INV-1001" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Invoice Date</label>
+          <label for="inv-date" class="block text-xs text-slate-400 mb-1">Invoice Date</label>
           <input type="date" id="inv-date" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Currency</label>
+          <label for="inv-curr" class="block text-xs text-slate-400 mb-1">Currency</label>
           <select id="inv-curr" onchange="recalcInvoice()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
             <option value="$">USD ($)</option>
             <option value="£">GBP (£)</option>
@@ -57,12 +56,12 @@
 
       <div class="grid sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">From (Your Business / Name)</label>
-          <textarea id="inv-from" rows="3" placeholder="Your Name or Company&#10;Email / Phone&#10;City, Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+          <label for="inv-from" class="block text-xs font-bold uppercase text-slate-400 mb-1">From (Your Business / Name)</label>
+          <textarea id="inv-from" rows="3" placeholder="Your Name or Company&#10;Email / Phone&#10;City, Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Bill To (Client Details)</label>
-          <textarea id="inv-to" rows="3" placeholder="Client Name / Company&#10;Client Email&#10;Client Address" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+          <label for="inv-to" class="block text-xs font-bold uppercase text-slate-400 mb-1">Bill To (Client Details)</label>
+          <textarea id="inv-to" rows="3" placeholder="Client Name / Company&#10;Client Email&#10;Client Address" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500"></textarea>
         </div>
       </div>
 
@@ -71,15 +70,27 @@
           <label class="text-xs font-bold uppercase text-slate-400">Line Items</label>
           <button type="button" onclick="addRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">+ Add Item</button>
         </div>
+
+        <!-- Column labels for mobile & desktop clarity -->
+        <div class="grid grid-cols-12 gap-2 text-[11px] font-semibold text-slate-400 px-1 pt-1">
+          <span class="col-span-6">Item / Service</span>
+          <span class="col-span-2">Qty</span>
+          <span class="col-span-3">Price</span>
+          <span class="col-span-1"></span>
+        </div>
+
         <div id="items-container" class="space-y-2"></div>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-4 items-end pt-2 border-t border-slate-800">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Tax Rate (%) & Payment Notes</label>
-          <div class="flex gap-2">
-            <input type="number" id="inv-tax" value="0" min="0" max="50" oninput="recalcInvoice()" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-            <input type="text" id="inv-notes" value="Thank you for your business!" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <div class="grid grid-cols-12 gap-2">
+          <div class="col-span-4">
+            <label for="inv-tax" class="block text-xs text-slate-400 mb-1">Tax (%)</label>
+            <input type="number" id="inv-tax" placeholder="0" min="0" max="100" step="0.01" inputmode="decimal" oninput="recalcInvoice()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
+          </div>
+          <div class="col-span-8">
+            <label for="inv-notes" class="block text-xs text-slate-400 mb-1">Payment Note <span class="text-slate-500">(Optional)</span></label>
+            <input type="text" id="inv-notes" placeholder="Thank you for your business!" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
           </div>
         </div>
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-right space-y-1 text-xs">
@@ -89,11 +100,16 @@
         </div>
       </div>
 
-      <button type="button" onclick="downloadInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">⬇ Download Official PDF Invoice</button>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <button type="button" onclick="downloadInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">⬇ Download Official PDF Invoice</button>
+        <button type="button" onclick="shareInvoicePDF()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg transition">📤 Share PDF (WhatsApp / Apps)</button>
+      </div>
+
+      <div id="download-status" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-xs text-emerald-300 leading-relaxed"></div>
     </section>
 
     <div class="w-full min-h-[90px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500">[AD SPACE 2 — Below Tool Banner Slot]</div>
-      <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+    <article class="glass rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">How to Create a Professional PDF Invoice Free Without Sign-Up</h2>
       <p>Freelancers, independent contractors, consultants, and small online stores need fast, clean invoices without paying $15/month for bloated accounting software. ZupFile's Free PDF Invoice Generator calculates line totals, taxes, and grand totals automatically and exports a crisp A4 PDF with zero branding watermarks.</p>
       <ol class="list-decimal pl-5 space-y-1.5">
@@ -118,17 +134,26 @@
     document.getElementById('inv-date').valueAsDate = new Date();
     const container = document.getElementById('items-container');
 
-    function addRow(desc = '', qty = 1, rate = 100) {
+    function addRow(desc = '', qty = '', rate = '') {
       const div = document.createElement('div');
       div.className = 'grid grid-cols-12 gap-2 items-center item-row';
       div.innerHTML = `
-        <input type="text" placeholder="Service or Item Description" value="${desc}" class="col-span-6 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white item-desc" />
-        <input type="number" min="1" value="${qty}" oninput="recalcInvoice()" class="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white item-qty" />
-        <input type="number" min="0" step="0.01" value="${rate}" oninput="recalcInvoice()" class="col-span-3 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white item-rate" />
-        <button type="button" onclick="this.parentElement.remove(); recalcInvoice();" class="col-span-1 text-rose-400 font-bold text-sm">✕</button>
+        <input type="text" placeholder="e.g. Website Design" value="${desc}" class="col-span-6 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 item-desc" />
+        <input type="number" min="0" placeholder="1" inputmode="numeric" value="${qty}" oninput="recalcInvoice()" class="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white placeholder-slate-500 item-qty" />
+        <input type="number" min="0" step="0.01" placeholder="500" inputmode="decimal" value="${rate}" oninput="recalcInvoice()" class="col-span-3 bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white placeholder-slate-500 item-rate" />
+        <button type="button" onclick="this.parentElement.remove(); recalcInvoice();" class="col-span-1 py-2 text-rose-400 hover:text-rose-300 font-bold text-sm">✕</button>
       `;
       container.appendChild(div);
       recalcInvoice();
+    }
+
+    function getRowValues(r) {
+      const desc = r.querySelector('.item-desc').value.trim();
+      const qtyRaw = r.querySelector('.item-qty').value.trim();
+      const rateRaw = r.querySelector('.item-rate').value.trim();
+      const p = rateRaw === '' ? 0 : Number(rateRaw) || 0;
+      const q = qtyRaw === '' ? (p > 0 ? 1 : 0) : Number(qtyRaw) || 0;
+      return { desc, q, p };
     }
 
     function recalcInvoice() {
@@ -136,8 +161,7 @@
       const taxRate = Number(document.getElementById('inv-tax').value) || 0;
       let sub = 0;
       document.querySelectorAll('.item-row').forEach((r) => {
-        const q = Number(r.querySelector('.item-qty').value) || 0;
-        const p = Number(r.querySelector('.item-rate').value) || 0;
+        const { q, p } = getRowValues(r);
         sub += q * p;
       });
       const tax = sub * (taxRate / 100);
@@ -148,25 +172,27 @@
       return { curr, sub, tax, tot, taxRate };
     }
 
-    function downloadInvoicePDF() {
+    function createInvoicePDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const { curr, sub, tax, tot, taxRate } = recalcInvoice();
       const pdfCurr = curr === '₹' ? 'INR ' : curr;
+      const invNum = document.getElementById('inv-num').value.trim() || 'INV-1001';
+      const filename = `${invNum.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
 
       doc.setFontSize(22); doc.setFont('helvetica', 'bold');
       doc.text('INVOICE', 20, 25);
       doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-      doc.text(`Invoice #: ${document.getElementById('inv-num').value}`, 140, 20);
+      doc.text(`Invoice #: ${invNum}`, 140, 20);
       doc.text(`Date: ${document.getElementById('inv-date').value}`, 140, 26);
 
       doc.setFont('helvetica', 'bold'); doc.text('From:', 20, 42);
       doc.setFont('helvetica', 'normal');
-      doc.text(doc.splitTextToSize(document.getElementById('inv-from').value || 'Your Business', 80), 20, 48);
+      doc.text(doc.splitTextToSize(document.getElementById('inv-from').value.trim() || 'Your Business', 80), 20, 48);
 
       doc.setFont('helvetica', 'bold'); doc.text('Bill To:', 115, 42);
       doc.setFont('helvetica', 'normal');
-      doc.text(doc.splitTextToSize(document.getElementById('inv-to').value || 'Client', 80), 115, 48);
+      doc.text(doc.splitTextToSize(document.getElementById('inv-to').value.trim() || 'Client', 80), 115, 48);
 
       let y = 82;
       doc.setFillColor(240, 244, 248); doc.rect(20, y - 6, 170, 9, 'F');
@@ -175,10 +201,8 @@
       y += 10; doc.setFont('helvetica', 'normal');
 
       document.querySelectorAll('.item-row').forEach((r) => {
-        const desc = r.querySelector('.item-desc').value || 'Service';
-        const q = Number(r.querySelector('.item-qty').value) || 0;
-        const p = Number(r.querySelector('.item-rate').value) || 0;
-        doc.text(desc.substring(0, 48), 23, y);
+        const { desc, q, p } = getRowValues(r);
+        doc.text((desc || 'Service').substring(0, 48), 23, y);
         doc.text(String(q), 125, y);
         doc.text(pdfCurr + p.toFixed(2), 145, y);
         doc.text(pdfCurr + (q * p).toFixed(2), 170, y);
@@ -192,11 +216,51 @@
       doc.text(`Total Due: ${pdfCurr}${tot.toFixed(2)}`, 140, y);
 
       doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-      doc.text(document.getElementById('inv-notes').value || '', 20, y + 18);
-      doc.save(`${document.getElementById('inv-num').value || 'invoice'}.pdf`);
+      const notes = document.getElementById('inv-notes').value.trim() || 'Thank you for your business!';
+      doc.text(notes, 20, y + 18);
+
+      return { doc, filename };
     }
 
-    addRow('Web Design & Consultation', 1, 250);
+    function showStatus(msg) {
+      const box = document.getElementById('download-status');
+      box.innerHTML = msg;
+      box.classList.remove('hidden');
+    }
+
+    function downloadInvoicePDF() {
+      const { doc, filename } = createInvoicePDF();
+      doc.save(filename);
+      showStatus(`✅ <strong>${filename}</strong> downloaded! Open <strong>My Files → Downloads</strong> (or Chrome Downloads) to view it, or tap <strong>Share PDF</strong> to send directly on WhatsApp.`);
+    }
+
+    async function shareInvoicePDF() {
+      const { doc, filename } = createInvoicePDF();
+      const blob = doc.output('blob');
+      const file = new File([blob], filename, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: filename,
+            text: 'Invoice PDF generated with ZupFile'
+          });
+          showStatus(`✅ <strong>${filename}</strong> ready to share!`);
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            doc.save(filename);
+            showStatus(`✅ <strong>${filename}</strong> downloaded! Check <strong>My Files → Downloads</strong> to share it.`);
+          }
+        }
+      } else {
+        doc.save(filename);
+        showStatus(`✅ Direct share works on mobile browsers — <strong>${filename}</strong> has been downloaded to your <strong>Downloads</strong> folder instead.`);
+      }
+    }
+
+    addRow();
   </script>
 </body>
-</html>
+  </html>
+  

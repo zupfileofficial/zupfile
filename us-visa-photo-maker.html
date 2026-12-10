@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='900' font-size='38'%3EZ%3C/text%3E%3C/svg%3E" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free US Visa &amp; Passport Photo Maker (2×2 Inch • 600×600 px) — ZupFile</title>
+  <meta name="description" content="Create an official 2×2 inch (600×600 px) US Visa, DS-160, DV Green Card Lottery, or US Passport photo online for free. Auto white background removal at 300 DPI in your browser." />
+  <link rel="canonical" href="https://zupfile.pages.dev/us-visa-photo-maker.html" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white">
+        <span class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">Z</span>
+        <span>← Back to ZupFile</span>
+      </a>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-semibold">
+        100% Private • Browser Only
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-4">
+    <h1 class="text-xl sm:text-3xl font-extrabold text-white">Free US Visa &amp; Passport Photo Maker (2×2 Inch)</h1>
+    <p class="text-slate-400 text-xs sm:text-sm mt-1">Crop to official 2×2 inch (51×51 mm / 600×600 px) at 300 DPI and apply a plain white background for DS-160, US Passport, and Green Card applications.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+      <!-- Left: Preview -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
+        <canvas id="passport-canvas" width="600" height="600" class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+        <p id="ai-status" class="hidden text-xs text-amber-400 mt-2 text-center font-medium"></p>
+
+        <div class="grid grid-cols-2 gap-3 w-full mt-4">
+          <button onclick="downloadPhoto('jpg')" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">
+            Download JPG
+          </button>
+          <button onclick="downloadPhoto('png')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-bold">
+            Download PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+
+        <!-- Upload -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">1. Upload Photo</label>
+          <input id="photo-input" type="file" accept="image/*"
+            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-1.5" />
+        </div>
+
+        <!-- Size Preset -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">2. Photo Size</label>
+          <select id="preset-select" onchange="renderPassportPhoto()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="600x600" selected>US Visa / DS-160 / US Passport (2×2 inch • 600×600 px)</option>
+            <option value="413x531">UK / Schengen / India Visa (35×45 mm)</option>
+            <option value="420x540">Canada Visa (35×45 mm HQ)</option>
+            <option value="295x413">India PAN Card (25×35 mm)</option>
+          </select>
+        </div>
+
+        <!-- Background Remove & Colors -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">3. Background</label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="bg-btn" onclick="toggleBgRemove()"
+              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+              ✨ Remove BG: OFF
+            </button>
+            <button onclick="setBgColor('#ffffff')" title="Pure White (US Visa Standard)" class="w-7 h-7 rounded-lg bg-white border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#f8fafc')" title="Off-White" class="w-7 h-7 rounded-lg bg-slate-50 border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#e0f2fe')" title="Light Blue" class="w-7 h-7 rounded-lg bg-sky-100 border-2 border-slate-600"></button>
+            <button onclick="setBgColor('#cbd5e1')" title="Light Grey" class="w-7 h-7 rounded-lg bg-slate-300 border-2 border-slate-600"></button>
+            <input type="color" value="#ffffff" oninput="setBgColor(this.value)" title="Custom Color"
+              class="w-7 h-7 rounded-lg bg-transparent border border-slate-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3 pt-2 border-t border-slate-800">
+          <div>
+            <div class="flex justify-between text-xs text-slate-300 mb-1">
+              <span>Zoom</span><span id="zoom-val" class="font-bold text-indigo-400">100%</span>
+            </div>
+            <input id="zoom-range" type="range" min="50" max="400" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-slate-300 mb-1">
+              <span>Brightness</span><span id="bright-val" class="font-bold text-indigo-400">100%</span>
+            </div>
+            <input id="bright-range" type="range" min="60" max="150" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <span class="block text-xs text-slate-300 mb-1">Move Left / Right</span>
+              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+            </div>
+            <div>
+              <span class="block text-xs text-slate-300 mb-1">Move Up / Down</span>
+              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+            </div>
+          </div>
+
+          <button onclick="resetSliders()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+            Reset Adjustments
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <article class="mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">How to Create a 2×2 Inch US Visa or US Passport Photo Online</h2>
+      <p>Applying for a US nonimmigrant visa (B1/B2 tourist, F1 student, H1B work via Form DS-160), Diversity Visa (DV Green Card Lottery), or a US Passport renewal requires a strict 2×2 inch (51×51 mm) square photograph. ZupFile formats your portrait to exact 600×600 pixel dimensions at 300 DPI directly inside your web browser.</p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><strong class="text-white">Upload a Recent Portrait:</strong> Choose a sharp, front-facing photo taken within the last 6 months in balanced lighting with both eyes open and a neutral facial expression.</li>
+        <li><strong class="text-white">Keep the 2×2 Inch (600×600 px) Preset Selected:</strong> The tool defaults to the US Department of State digital upload standard of 600×600 pixels (2×2 inches at 300 DPI).</li>
+        <li><strong class="text-white">Switch to a Plain White Background:</strong> Click <strong class="text-white">Remove BG</strong> to automatically isolate your portrait and place it on a pure white (<code class="text-indigo-300">#FFFFFF</code>) backdrop free of shadows or patterns.</li>
+        <li><strong class="text-white">Center Head Framing &amp; Download:</strong> Adjust zoom and vertical position so your head covers roughly 50% to 69% of the frame height, then download your JPG. Need physical prints for an embassy interview? Place multiple copies onto a 4×6 print sheet using our <a href="8-photo-print-sheet.html" class="text-indigo-400 underline hover:text-indigo-300">8-Photo Printable Sheet Maker</a>.</li>
+      </ol>
+
+      <h3 class="text-lg font-bold text-white pt-2">US Department of State Photo Checklist</h3>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong class="text-white">Exact Dimensions:</strong> 2×2 inches (51×51 mm) physical print size, or 600×600 pixels square in sRGB JPEG format for online DS-160 uploads.</li>
+        <li><strong class="text-white">No Eyeglasses or Head Coverings:</strong> Eyeglasses are generally not permitted in US visa or passport photos, and hats or head coverings are allowed only for documented religious or medical reasons without casting shadows on the face.</li>
+        <li><strong class="text-white">Local Browser Privacy:</strong> Your personal ID photo is processed locally on your phone or computer and is never uploaded to external servers.</li>
+      </ul>
+
+      <h3 class="text-lg font-bold text-white pt-2">Frequently Asked Questions (FAQ)</h3>
+      <p><strong class="text-white">What pixel size is needed for the US DS-160 visa form?</strong><br>
+      The DS-160 online application accepts square JPEG images between 600×600 pixels and 1200×1200 pixels under 240 KB. ZupFile exports a clean 600×600 px JPG ready for upload.</p>
+      <p><strong class="text-white">Can I print this 2×2 photo at CVS, Walgreens, or Walmart?</strong><br>
+      Yes. Download your 600×600 px JPG here, arrange copies onto a 4×6 inch canvas with our <a href="8-photo-print-sheet.html" class="text-indigo-400 underline hover:text-indigo-300">4×6 Print Sheet Generator</a>, and print it as a standard 4×6 photo at any pharmacy or photo kiosk. You can also explore all 9 browser utilities on the <a href="index.html" class="text-indigo-400 underline hover:text-indigo-300">ZupFile Home Page</a>.</p>
+    </article>
+
+  </main>
+
+  <script>
+    let uploadedImg = null;
+    let personCanvas = null;
+    let removeBgEnabled = false;
+    let bgColor = '#ffffff';
+    let segmenter = null;
+
+    const canvas = document.getElementById('passport-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function setSmooth(context) {
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+    }
+
+    function drawPlaceholder() {
+      setSmooth(ctx);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#64748b';
+      const fontSize = Math.max(14, Math.round(canvas.width / 20));
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Upload Photo to Preview (2×2 in)', canvas.width / 2, canvas.height / 2);
+    }
+
+    drawPlaceholder();
+
+    document.getElementById('photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImg = img;
+          personCanvas = null;
+          document.getElementById('zoom-range').value = 100;
+          document.getElementById('bright-range').value = 100;
+          document.getElementById('offset-x').value = 0;
+          document.getElementById('offset-y').value = 0;
+          if (removeBgEnabled) runSegmentation();
+          else renderPassportPhoto();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setBgColor(hex) {
+      bgColor = hex;
+      if (!removeBgEnabled && uploadedImg) {
+        toggleBgRemove();
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    function updateBgButton() {
+      const btn = document.getElementById('bg-btn');
+      btn.innerText = removeBgEnabled ? '✨ Remove BG: ON' : '✨ Remove BG: OFF';
+      btn.className = removeBgEnabled
+        ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold'
+        : 'px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold';
+    }
+
+    async function toggleBgRemove() {
+      removeBgEnabled = !removeBgEnabled;
+      updateBgButton();
+
+      if (removeBgEnabled && uploadedImg && !personCanvas) {
+        await runSegmentation();
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    function resetSliders() {
+      document.getElementById('zoom-range').value = 100;
+      document.getElementById('bright-range').value = 100;
+      document.getElementById('offset-x').value = 0;
+      document.getElementById('offset-y').value = 0;
+      renderPassportPhoto();
+    }
+
+    function boxBlur(src, dst, w, h, r) {
+      const temp = new Float32Array(w * h);
+      const inv = 1 / (2 * r + 1);
+
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let sum = 0;
+        for (let k = -r; k <= r; k++) {
+          sum += src[row + Math.max(0, Math.min(w - 1, k))];
+        }
+        for (let x = 0; x < w; x++) {
+          temp[row + x] = sum * inv;
+          const addX = Math.min(w - 1, x + r + 1);
+          const remX = Math.max(0, x - r);
+          sum += src[row + addX] - src[row + remX];
+        }
+      }
+
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        for (let k = -r; k <= r; k++) {
+          sum += temp[Math.max(0, Math.min(h - 1, k)) * w + x];
+        }
+        for (let y = 0; y < h; y++) {
+          dst[y * w + x] = sum * inv;
+          const addY = Math.min(h - 1, y + r + 1);
+          const remY = Math.max(0, y - r);
+          sum += temp[addY * w + x] - temp[remY * w + x];
+        }
+      }
+    }
+
+    function buildCleanCutout(img, maskSource) {
+      const maxDim = 1000;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      const mctx = maskCanvas.getContext('2d');
+      setSmooth(mctx);
+      mctx.clearRect(0, 0, w, h);
+      mctx.drawImage(maskSource, 0, 0, w, h);
+
+      const imgData = mctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const len = w * h;
+
+      let usesAlpha = false;
+      for (let i = 3; i < data.length; i += 64) {
+        if (data[i] < 250) {
+          usesAlpha = true;
+          break;
+        }
+      }
+
+      const bufA = new Float32Array(len);
+      const bufB = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        bufA[i] = (usesAlpha ? data[i * 4 + 3] : data[i * 4]) / 255;
+      }
+
+      const radius = Math.max(4, Math.round(Math.max(w, h) / 115));
+      boxBlur(bufA, bufB, w, h, radius);
+      boxBlur(bufB, bufA, w, h, radius);
+
+      const low = 0.40;
+      const high = 0.78;
+      for (let i = 0; i < len; i++) {
+        let t = bufA[i];
+        if (t <= low) t = 0;
+        else if (t >= high) t = 1;
+        else {
+          t = (t - low) / (high - low);
+          t = t * t * (3 - 2 * t);
+        }
+        const idx = i * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(t * 255);
+      }
+
+      mctx.putImageData(imgData, 0, 0);
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const octx = outCanvas.getContext('2d');
+      setSmooth(octx);
+
+      octx.drawImage(img, 0, 0, w, h);
+      octx.globalCompositeOperation = 'destination-in';
+      octx.drawImage(maskCanvas, 0, 0, w, h);
+      octx.globalCompositeOperation = 'source-over';
+
+      return outCanvas;
+    }
+
+    async function runSegmentation() {
+      if (!uploadedImg) return;
+      const status = document.getElementById('ai-status');
+      status.innerText = 'Loading AI background remover (first time takes ~3 seconds)...';
+      status.classList.remove('hidden');
+
+      try {
+        if (!segmenter) {
+          segmenter = new SelfieSegmentation({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+          });
+          segmenter.setOptions({ modelSelection: 0 });
+          segmenter.onResults((results) => {
+            personCanvas = buildCleanCutout(results.image, results.segmentationMask);
+            status.classList.add('hidden');
+            renderPassportPhoto();
+          });
+        }
+        await segmenter.send({ image: uploadedImg });
+      } catch (err) {
+        status.innerText = 'AI cutout unavailable on this browser; showing original photo.';
+        removeBgEnabled = false;
+        updateBgButton();
+        renderPassportPhoto();
+      }
+    }
+
+    function snapNearHundred(val, tolerance = 2) {
+      return Math.abs(val - 100) <= tolerance ? 100 : val;
+    }
+
+    function renderPassportPhoto() {
+      const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      setSmooth(ctx);
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, w, h);
+
+      const source = (removeBgEnabled && personCanvas) ? personCanvas : uploadedImg;
+      if (!source) {
+        drawPlaceholder();
+        return;
+      }
+
+      const zoomInput = document.getElementById('zoom-range');
+      const brightInput = document.getElementById('bright-range');
+
+      const rawZoom = Number(zoomInput.value);
+      const snappedZoom = snapNearHundred(rawZoom, 2);
+      if (snappedZoom !== rawZoom) zoomInput.value = snappedZoom;
+
+      const rawBright = Number(brightInput.value);
+      const snappedBright = snapNearHundred(rawBright, 2);
+      if (snappedBright !== rawBright) brightInput.value = snappedBright;
+
+      const zoom = snappedZoom / 100;
+      const bright = snappedBright;
+      const offX = Number(document.getElementById('offset-x').value);
+      const offY = Number(document.getElementById('offset-y').value);
+
+      document.getElementById('zoom-val').innerText = snappedZoom + '%';
+      document.getElementById('bright-val').innerText = bright + '%';
+
+      const baseScale = Math.max(w / source.width, h / source.height) * zoom;
+      const drawW = source.width * baseScale;
+      const drawH = source.height * baseScale;
+      const dx = (w - drawW) / 2 + (offX * zoom);
+      const dy = (drawH > h ? (h - drawH) * 0.08 : (h - drawH) / 2) + (offY * zoom);
+
+      ctx.save();
+      ctx.filter = `brightness(${bright}%) contrast(103%)`;
+      ctx.drawImage(source, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    function downloadPhoto(format) {
+      if (!uploadedImg) {
+              
+  
+      
+    
+      
+                
+        alert('Please upload a photo first!');
+        return;
+      }
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const filename = `zupfile-us-visa-2x2-photo.${format === 'png' ? 'png' : 'jpg'}`;
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, mime, 0.98);
+      } else {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL(mime, 0.98);
+        link.click();
+      }
+    }
+  </script>
+</body>
+</html>

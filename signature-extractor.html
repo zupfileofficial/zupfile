@@ -58,7 +58,7 @@
 
             <div class="pt-2 border-t border-slate-800/80">
               <label class="block text-xs text-slate-300 mb-1">2. Shadow & Line Cleanup: <span id="thresh-val" class="text-white font-bold">65%</span></label>
-              <input type="range" id="thresh-range" min="15" max="90" value="65" oninput="processSignature()" class="w-full accent-blue-500" />
+              <input type="range" id="thresh-range" min="15" max="90" value="45" oninput="processSignature()" class="w-full accent-blue-500" />
               <p class="text-[11px] text-slate-400 mt-0.5">Right = cleaner background; Left = keep fainter ink.</p>
             </div>
 
@@ -283,7 +283,7 @@
         const diff = bg[i] - lum[i];
         if (diff <= cutoff) { alphaArr[i] = 0; continue; }
         if (rmLines && diff < cutoff + 12 && lum[i] > 145) { alphaArr[i] = 0; continue; }
-        const norm = Math.min(1, (diff - cutoff) / 26);
+        const norm = Math.min(1, (diff - cutoff) / 8);
         const a = Math.round(Math.pow(norm, 0.62) * 255);
         alphaArr[i] = a < 45 ? 0 : a;
       }
@@ -300,7 +300,7 @@
                 const ny = y + dy; if (ny < 0 || ny >= h) continue;
                 for (let dx = -1; dx <= 1; dx++) {
                   const nx = x + dx; if (nx < 0 || nx >= w) continue;
-                  const v = Math.round(alphaArr[ny * w + nx] * 0.88);
+                  const v = Math.round(alphaArr[ny * w + nx] * 1);
                   if (v > mx) mx = v;
                 }
               }
@@ -322,7 +322,8 @@
         } else {
           d[p] = tr; d[p + 1] = tg; d[p + 2] = tb;
         }
-        d[p + 3] = a;
+          d[p + 3] = a > 120 ? 255 : a;
+        
       }
 
       wCtx.putImageData(imgData, 0, 0);

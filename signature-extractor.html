@@ -296,9 +296,9 @@
             const idx = y * w + x;
             let mx = alphaArr[idx];
             if (mx < 255) {
-              for (let dy = -1; dy <= 1; dy++) {
+              for (let dy = -3; dy <= 3; dy++) {
                 const ny = y + dy; if (ny < 0 || ny >= h) continue;
-                for (let dx = -1; dx <= 1; dx++) {
+                for (let dx = -3; dx <= 3; dx++) {
                   const nx = x + dx; if (nx < 0 || nx >= w) continue;
                   const v = Math.round(alphaArr[ny * w + nx] * 1);
                   if (v > mx) mx = v;

@@ -235,10 +235,16 @@
       }
       for(let y=1;y<h-1;y++){for(let x=1;x<w-1;x++){const idx=y*w+x;if(!alphaArr[idx])continue;let nb=0;if(alphaArr[idx-1])nb++;if(alphaArr[idx+1])nb++;if(alphaArr[idx-w])nb++;if(alphaArr[idx+w])nb++;if(nb<2)alphaArr[idx]=0;}}
       let finalAlpha=alphaArr;
-      if(thickness>0){
+            if(thickness>0){
+        const r=thickness*2+1;
         finalAlpha=new Uint8ClampedArray(total);
-        for(let y=0;y<h;y++){for(let x=0;x<w;x++){const idx=y*w+x;let mx=alphaArr[idx];if(mx<255){for(let dy=-thickness;dy<=thickness;dy++){const ny=y+dy;if(ny<0||ny>=h)continue;for(let dx=-thickness;dx<=thickness;dx++){const nx=x+dx;if(nx<0||nx>=w)continue;const v=alphaArr[ny*w+nx];if(v>mx)mx=v;}}}finalAlpha[idx]=mx<45?0:mx;}}
-      }
+        for(let y=0;y<h;y++){for(let x=0;x<w;x++){const idx=y*w+x;let mx=alphaArr[idx];if(mx<255){for(let dy=-r;dy<=r;dy++){const ny=y+dy;if(ny<0||ny>=h)continue;for(let dx=-r;dx<=r;dx++){const nx=x+dx;if(nx<0||nx>=w)continue;const v=alphaArr[ny*w+nx];if(v>mx)mx=v;}}}finalAlpha[idx]=mx<45?0:mx;}}
+                                                                                                                                   }
+        
+    
+        
+      
+      
       const isOrig=inkMode==='original',[tr,tg,tb]=isOrig?[0,0,0]:hexToRgb(inkMode);
       for(let i=0,p=0;i<total;i++,p+=4){
         const a=finalAlpha[i];if(a===0){d[p+3]=0;continue;}

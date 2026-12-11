@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='900' font-size='38'%3EZ%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif' font-weight='900' font-size='38'%3EZ%3C/text%3E%3C/svg%3E" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Transparent Signature Extractor & Digital Signature Maker — ZupFile</title>
@@ -9,9 +9,9 @@
   <link rel="canonical" href="https://zupfile.pages.dev/signature-extractor.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(23, 32, 51, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
-    .checkerboard { background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #ffffff; }
+    body{background:#090d16;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif}
+    .glass{background:rgba(23,32,51,.85);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,.14)}
+    .checkerboard{background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;background-color:#fff}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -142,289 +142,124 @@
   </footer>
 
   <script>
-    let sigImg = null, rot = 0, inkMode = '#000000', thickness = 3, mode = 'upload', hasSignature = false, padHistory = [], isDrawing = false;
-    const baseCanvas = document.createElement('canvas');
-    const outCanvas = document.getElementById('sig-canvas'), outCtx = outCanvas.getContext('2d');
-    const pad = document.getElementById('draw-pad'), pCtx = pad.getContext('2d', { willReadFrequently: true });
-    const padWork = document.createElement('canvas'); padWork.width = pad.width; padWork.height = pad.height;
-    const padWorkCtx = padWork.getContext('2d', { willReadFrequently: true });
-    pCtx.lineWidth = 11; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round'; pCtx.strokeStyle = '#000000'; pCtx.fillStyle = '#000000';
+    let sigImg=null,rot=0,inkMode='#000000',thickness=3,mode='upload',hasSignature=false,padHistory=[],isDrawing=false;
+    const baseCanvas=document.createElement('canvas'),outCanvas=document.getElementById('sig-canvas'),outCtx=outCanvas.getContext('2d');
+    const pad=document.getElementById('draw-pad'),pCtx=pad.getContext('2d',{willReadFrequently:true});
+    const padWork=document.createElement('canvas');padWork.width=pad.width;padWork.height=pad.height;
+    const padWorkCtx=padWork.getContext('2d',{willReadFrequently:true});
+    pCtx.lineWidth=11;pCtx.lineCap='round';pCtx.lineJoin='round';pCtx.strokeStyle='#000000';pCtx.fillStyle='#000000';
+    const hexToRgb=(h)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 
-    const hexToRgb = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-
-    document.getElementById('sig-input').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0]; e.target.value = '';
-      if (!file) return;
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url); sigImg = img; rot = 0; mode = 'upload';
-        document.getElementById('photo-tools').classList.remove('hidden');
-        buildBase(); resetCrop();
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); alert('Please select a valid JPG or PNG image.'); };
-      img.src = url;
+    document.getElementById('sig-input').addEventListener('change',(e)=>{
+      const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);sigImg=img;rot=0;mode='upload';document.getElementById('photo-tools').classList.remove('hidden');buildBase();resetCrop();};
+      img.onerror=()=>{URL.revokeObjectURL(url);alert('Please select a valid JPG or PNG image.');};
+      img.src=url;
     });
 
-    function buildBase() {
-      if (!sigImg) return;
-      const s = Math.min(1, 1400 / Math.max(sigImg.width, sigImg.height));
-      const rw = Math.round(sigImg.width * s), rh = Math.round(sigImg.height * s);
-      const swap = rot === 90 || rot === 270;
-      baseCanvas.width = swap ? rh : rw; baseCanvas.height = swap ? rw : rh;
-      const ctx = baseCanvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, baseCanvas.width, baseCanvas.height);
-      ctx.save(); ctx.translate(baseCanvas.width / 2, baseCanvas.height / 2); ctx.rotate(rot * Math.PI / 180);
-      ctx.drawImage(sigImg, -rw / 2, -rh / 2, rw, rh); ctx.restore();
+    function buildBase(){
+      if(!sigImg)return;
+      const s=Math.min(1,1400/Math.max(sigImg.width,sigImg.height)),rw=Math.round(sigImg.width*s),rh=Math.round(sigImg.height*s),swap=rot===90||rot===270;
+      baseCanvas.width=swap?rh:rw;baseCanvas.height=swap?rw:rh;
+      const ctx=baseCanvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,baseCanvas.width,baseCanvas.height);
+      ctx.save();ctx.translate(baseCanvas.width/2,baseCanvas.height/2);ctx.rotate(rot*Math.PI/180);ctx.drawImage(sigImg,-rw/2,-rh/2,rw,rh);ctx.restore();
     }
-
-    function rotateImg() { if (!sigImg) return; rot = (rot + 90) % 360; buildBase(); processSignature(); }
-
-    function cutSides() {
-      if (!sigImg) return;
-      const l = document.getElementById('crop-left'), r = document.getElementById('crop-right');
-      l.value = Math.min(42, Number(l.value) + 10);
-      r.value = Math.min(42, Number(r.value) + 10);
+    function rotateImg(){if(!sigImg)return;rot=(rot+90)%360;buildBase();processSignature();}
+    function cutSides(){if(!sigImg)return;const l=document.getElementById('crop-left'),r=document.getElementById('crop-right');l.value=Math.min(42,Number(l.value)+10);r.value=Math.min(42,Number(r.value)+10);processSignature();}
+    function handleCrop(aId,oId){const a=document.getElementById(aId),o=document.getElementById(oId);if(Number(a.value)>90-Number(o.value))a.value=Math.max(0,90-Number(o.value));processSignature();}
+    function resetCrop(){['crop-top','crop-bottom','crop-left','crop-right'].forEach(id=>document.getElementById(id).value=0);processSignature();}
+    function setPreviewBg(t){
+      document.getElementById('preview-box').className=(t==='white'?'bg-white':'checkerboard')+' rounded-xl overflow-hidden border border-slate-700 w-full flex items-center justify-center min-h-[190px] p-3';
+      document.getElementById('pv-grid').className='px-2.5 py-1 rounded-md font-semibold '+(t==='grid'?'bg-blue-600 text-white':'text-slate-300');
+      document.getElementById('pv-white').className='px-2.5 py-1 rounded-md font-semibold '+(t==='white'?'bg-blue-600 text-white':'text-slate-300');
+    }
+    function setThickness(rad){
+      thickness=rad;
+      const on='px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white',off='px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
+      document.getElementById('thick-thin').className=rad===0?on:off;
+      document.getElementById('thick-med').className=rad===1?on:off;
+      document.getElementById('thick-bold').className=rad===3?on:off;
+      pCtx.lineWidth=rad===0?4:(rad===1?7:11);
       processSignature();
     }
-
-    function handleCrop(aId, oId) {
-      const a = document.getElementById(aId), o = document.getElementById(oId);
-      if (Number(a.value) > 90 - Number(o.value)) a.value = Math.max(0, 90 - Number(o.value));
-      processSignature();
-    }
-
-    function resetCrop() {
-      ['crop-top','crop-bottom','crop-left','crop-right'].forEach(id => document.getElementById(id).value = 0);
-      processSignature();
-    }
-
-    function setPreviewBg(type) {
-      const box = document.getElementById('preview-box');
-      box.className = (type === 'white' ? 'bg-white' : 'checkerboard') + ' rounded-xl overflow-hidden border border-slate-700 w-full flex items-center justify-center min-h-[190px] p-3';
-      document.getElementById('pv-grid').className = 'px-2.5 py-1 rounded-md font-semibold ' + (type === 'grid' ? 'bg-blue-600 text-white' : 'text-slate-300');
-      document.getElementById('pv-white').className = 'px-2.5 py-1 rounded-md font-semibold ' + (type === 'white' ? 'bg-blue-600 text-white' : 'text-slate-300');
-    }
-
-    function setThickness(rad) {
-      thickness = rad;
-      const on = 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white';
-      const off = 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
-      document.getElementById('thick-thin').className = rad === 0 ? on : off;
-      document.getElementById('thick-med').className = rad === 1 ? on : off;
-      document.getElementById('thick-bold').className = rad === 3 ? on : off;
-      pCtx.lineWidth = rad === 0 ? 4 : (rad === 1 ? 7 : 11);
-      processSignature();
-    }
-
-    function setInk(val) {
-      inkMode = val;
-      const on = 'px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white';
-      const off = 'px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
-      document.getElementById('ink-black').className = val === '#000000' ? on : off;
-      document.getElementById('ink-blue').className = val === '#1d4ed8' ? on : off;
-      document.getElementById('ink-navy').className = val === '#1e3a8a' ? on : off;
-      document.getElementById('ink-orig').className = val === 'original' ? on : off;
-      const col = val === 'original' ? '#000000' : val;
-      pCtx.strokeStyle = col; pCtx.fillStyle = col;
-      if (mode === 'draw') {
-        const img = pCtx.getImageData(0, 0, pad.width, pad.height), d = img.data;
-        const [tr, tg, tb] = hexToRgb(col);
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] > 0) { d[i] = tr; d[i + 1] = tg; d[i + 2] = tb; }
-        }
-        pCtx.putImageData(img, 0, 0);
-        copyPadToOutput();
-        return;
+    function setInk(val){
+      inkMode=val;
+      const on='px-3 py-2 rounded-xl bg-blue-600 text-xs font-bold text-white',off='px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200';
+      document.getElementById('ink-black').className=val==='#000000'?on:off;
+      document.getElementById('ink-blue').className=val==='#1d4ed8'?on:off;
+      document.getElementById('ink-navy').className=val==='#1e3a8a'?on:off;
+      document.getElementById('ink-orig').className=val==='original'?on:off;
+      const col=val==='original'?'#000000':val;pCtx.strokeStyle=col;pCtx.fillStyle=col;
+      if(mode==='draw'){
+        const img=pCtx.getImageData(0,0,pad.width,pad.height),d=img.data,[tr,tg,tb]=hexToRgb(col);
+        for(let i=0;i<d.length;i+=4)if(d[i+3]>0){d[i]=tr;d[i+1]=tg;d[i+2]=tb;}
+        pCtx.putImageData(img,0,0);copyPadToOutput();return;
       }
       processSignature();
     }
-
-    function boxBlur(src, dst, w, h, r) {
-      const tmp = new Float32Array(w * h), inv = 1 / (2 * r + 1);
-      for (let y = 0; y < h; y++) {
-        const row = y * w; let sum = 0;
-        for (let k = -r; k <= r; k++) sum += src[row + Math.max(0, Math.min(w - 1, k))];
-        for (let x = 0; x < w; x++) { tmp[row + x] = sum * inv; sum += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)]; }
-      }
-      for (let x = 0; x < w; x++) {
-        let sum = 0;
-        for (let k = -r; k <= r; k++) sum += tmp[Math.max(0, Math.min(h - 1, k)) * w + x];
-        for (let y = 0; y < h; y++) { dst[y * w + x] = sum * inv; sum += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; }
-      }
+    function boxBlur(src,dst,w,h,r){
+      const tmp=new Float32Array(w*h),inv=1/(2*r+1);
+      for(let y=0;y<h;y++){const row=y*w;let sum=0;for(let k=-r;k<=r;k++)sum+=src[row+Math.max(0,Math.min(w-1,k))];for(let x=0;x<w;x++){tmp[row+x]=sum*inv;sum+=src[row+Math.min(w-1,x+r+1)]-src[row+Math.max(0,x-r)];}}
+      for(let x=0;x<w;x++){let sum=0;for(let k=-r;k<=r;k++)sum+=tmp[Math.max(0,Math.min(h-1,k))*w+x];for(let y=0;y<h;y++){dst[y*w+x]=sum*inv;sum+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x];}}
     }
-
-    function autoTrimAndRender(work) {
-      const w = work.width, h = work.height, data = work.getContext('2d').getImageData(0, 0, w, h).data;
-      let minX = w, minY = h, maxX = -1, maxY = -1;
-      for (let y = 0; y < h; y++) {
-        const row = y * w * 4;
-        for (let x = 0; x < w; x++) if (data[row + x * 4 + 3] > 115) {
-          if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
-        }
-      }
-      if (maxX < minX || maxY < minY) {
-        for (let y = 0; y < h; y++) {
-          const row = y * w * 4;
-          for (let x = 0; x < w; x++) if (data[row + x * 4 + 3] > 45) {
-            if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
-          }
-        }
-      }
-      if (maxX < minX || maxY < minY) {
-        outCanvas.width = 500; outCanvas.height = 220; outCtx.clearRect(0, 0, 500, 220); hasSignature = false; return;
-        
-      
-      
-        
-      }
-      const cw = maxX - minX + 1, ch = maxY - minY + 1;
-      const scale = cw < 480 ? Math.min(2.2, 480 / cw) : (cw > 850 ? 850 / cw : 1);
-      const dw = Math.round(cw * scale), dh = Math.round(ch * scale), padPx = 12;
-      outCanvas.width = dw + padPx * 2; outCanvas.height = dh + padPx * 2;
-      outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
-      outCtx.imageSmoothingEnabled = true;
-      outCtx.imageSmoothingQuality = 'high';
-      outCtx.drawImage(work, minX, minY, cw, ch, padPx, padPx, dw, dh);
-      hasSignature = true;
+    function autoTrimAndRender(work){
+      const w=work.width,h=work.height,data=work.getContext('2d').getImageData(0,0,w,h).data;
+      let minX=w,minY=h,maxX=-1,maxY=-1;
+      for(let y=0;y<h;y++){const row=y*w*4;for(let x=0;x<w;x++)if(data[row+x*4+3]>115){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+      if(maxX<minX||maxY<minY){outCanvas.width=500;outCanvas.height=220;outCtx.clearRect(0,0,500,220);hasSignature=false;return;}
+      const cw=maxX-minX+1,ch=maxY-minY+1,scale=cw<480?Math.min(2.2,480/cw):(cw>850?850/cw:1),dw=Math.round(cw*scale),dh=Math.round(ch*scale),padPx=12;
+      outCanvas.width=dw+padPx*2;outCanvas.height=dh+padPx*2;outCtx.clearRect(0,0,outCanvas.width,outCanvas.height);
+      outCtx.imageSmoothingEnabled=true;outCtx.imageSmoothingQuality='high';outCtx.drawImage(work,minX,minY,cw,ch,padPx,padPx,dw,dh);hasSignature=true;
     }
-
-    function processSignature() {
-      const sens = Number(document.getElementById('thresh-range').value);
-      document.getElementById('thresh-val').innerText = sens + '%';
-      if (mode === 'draw') { copyPadToOutput(); return; }
-      if (!sigImg) return;
-
-      const rmLines = document.getElementById('remove-lines').checked;
-      const cT = Number(document.getElementById('crop-top').value), cB = Number(document.getElementById('crop-bottom').value);
-      const cL = Number(document.getElementById('crop-left').value), cR = Number(document.getElementById('crop-right').value);
-      document.getElementById('crop-top-val').innerText = cT + '%';
-      document.getElementById('crop-bottom-val').innerText = cB + '%';
-      document.getElementById('crop-left-val').innerText = cL + '%';
-      document.getElementById('crop-right-val').innerText = cR + '%';
-
-      const sx = Math.round(baseCanvas.width * (cL / 100));
-      const sy = Math.round(baseCanvas.height * (cT / 100));
-      const w = Math.max(10, Math.round(baseCanvas.width * ((100 - cL - cR) / 100)));
-      const h = Math.max(10, Math.round(baseCanvas.height * ((100 - cT - cB) / 100)));
-      const work = document.createElement('canvas'); work.width = w; work.height = h;
-      const wCtx = work.getContext('2d', { willReadFrequently: true });
-      wCtx.drawImage(baseCanvas, sx, sy, w, h, 0, 0, w, h);
-
-      const imgData = wCtx.getImageData(0, 0, w, h), d = imgData.data, total = w * h;
-      const lum = new Float32Array(total), bg = new Float32Array(total), alphaArr = new Uint8ClampedArray(total);
-      for (let i = 0, p = 0; i < total; i++, p += 4) lum[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-      boxBlur(lum, bg, w, h, 22);
-
-      const cutoff = 10 + (sens - 15) * 0.48 + (rmLines ? 11 : 0);
-      for (let i = 0, p = 0; i < total; i++, p += 4) {
-        const diff = bg[i] - lum[i];
-        if (diff <= cutoff) { alphaArr[i] = 0; continue; }
-        if (rmLines && diff < cutoff + 12 && lum[i] > 145) { alphaArr[i] = 0; continue; }
-        const norm = Math.min(1, (diff - cutoff) / 8);
-        const a = Math.round(Math.pow(norm, 0.62) * 255);
-        alphaArr[i] = a < 45 ? 0 : a;
+    function processSignature(){
+      const sens=Number(document.getElementById('thresh-range').value);document.getElementById('thresh-val').innerText=sens+'%';
+      if(mode==='draw'){copyPadToOutput();return;}
+      if(!sigImg)return;
+      const rmLines=document.getElementById('remove-lines').checked;
+      const cT=Number(document.getElementById('crop-top').value),cB=Number(document.getElementById('crop-bottom').value),cL=Number(document.getElementById('crop-left').value),cR=Number(document.getElementById('crop-right').value);
+      document.getElementById('crop-top-val').innerText=cT+'%';document.getElementById('crop-bottom-val').innerText=cB+'%';document.getElementById('crop-left-val').innerText=cL+'%';document.getElementById('crop-right-val').innerText=cR+'%';
+      const sx=Math.round(baseCanvas.width*(cL/100)),sy=Math.round(baseCanvas.height*(cT/100)),w=Math.max(10,Math.round(baseCanvas.width*((100-cL-cR)/100))),h=Math.max(10,Math.round(baseCanvas.height*((100-cT-cB)/100)));
+      const work=document.createElement('canvas');work.width=w;work.height=h;const wCtx=work.getContext('2d',{willReadFrequently:true});wCtx.drawImage(baseCanvas,sx,sy,w,h,0,0,w,h);
+      const imgData=wCtx.getImageData(0,0,w,h),d=imgData.data,total=w*h,lum=new Float32Array(total),bg=new Float32Array(total),alphaArr=new Uint8ClampedArray(total);
+      for(let i=0,p=0;i<total;i++,p+=4)lum[i]=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];
+      boxBlur(lum,bg,w,h,36);
+      const cutoff=22+(sens-15)*0.55+(rmLines?12:0);
+      for(let i=0,p=0;i<total;i++,p+=4){
+        const diff=bg[i]-lum[i];
+        if(diff<=cutoff){alphaArr[i]=0;continue;}
+        if(lum[i]>168&&diff<cutoff+16){alphaArr[i]=0;continue;}
+        if(rmLines&&diff<cutoff+14&&lum[i]>140){alphaArr[i]=0;continue;}
+        const norm=Math.min(1,(diff-cutoff)/10),a=Math.round(Math.pow(norm,0.65)*255);
+        alphaArr[i]=a<110?0:a;
       }
-
-      let finalAlpha = alphaArr;
-      if (thickness > 0) {
-        finalAlpha = new Uint8ClampedArray(total);
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            let mx = alphaArr[idx];
-            if (mx < 255) {
-              for (let dy = -thickness; dy <= thickness; dy++) {
-                const ny = y + dy; if (ny < 0 || ny >= h) continue;
-                for (let dx = -thickness; dx <= thickness; dx++) {
-                  const nx = x + dx; if (nx < 0 || nx >= w) continue;
-                  const v = alphaArr[ny * w + nx];
-                  if (v > mx) mx = v;
-                }
-              }
-            }
-            finalAlpha[idx] = mx < 45 ? 0 : mx;
-          }
-        }
+      for(let y=1;y<h-1;y++){for(let x=1;x<w-1;x++){const idx=y*w+x;if(!alphaArr[idx])continue;let nb=0;if(alphaArr[idx-1])nb++;if(alphaArr[idx+1])nb++;if(alphaArr[idx-w])nb++;if(alphaArr[idx+w])nb++;if(nb<2)alphaArr[idx]=0;}}
+      let finalAlpha=alphaArr;
+      if(thickness>0){
+        finalAlpha=new Uint8ClampedArray(total);
+        for(let y=0;y<h;y++){for(let x=0;x<w;x++){const idx=y*w+x;let mx=alphaArr[idx];if(mx<255){for(let dy=-thickness;dy<=thickness;dy++){const ny=y+dy;if(ny<0||ny>=h)continue;for(let dx=-thickness;dx<=thickness;dx++){const nx=x+dx;if(nx<0||nx>=w)continue;const v=alphaArr[ny*w+nx];if(v>mx)mx=v;}}}finalAlpha[idx]=mx<45?0:mx;}}
       }
-
-      const isOrig = inkMode === 'original';
-      const [tr, tg, tb] = isOrig ? [0, 0, 0] : hexToRgb(inkMode);
-      for (let i = 0, p = 0; i < total; i++, p += 4) {
-        const a = finalAlpha[i];
-        if (a === 0) { d[p + 3] = 0; continue; }
-        if (isOrig) {
-          d[p] = Math.max(0, Math.round(d[p] * 0.65));
-          d[p + 1] = Math.max(0, Math.round(d[p + 1] * 0.65));
-          d[p + 2] = Math.max(0, Math.round(d[p + 2] * 0.65));
-        } else {
-          d[p] = tr; d[p + 1] = tg; d[p + 2] = tb;
-        }
-        d[p + 3] = a > 40 ? 255 : a;
+      const isOrig=inkMode==='original',[tr,tg,tb]=isOrig?[0,0,0]:hexToRgb(inkMode);
+      for(let i=0,p=0;i<total;i++,p+=4){
+        const a=finalAlpha[i];if(a===0){d[p+3]=0;continue;}
+        if(isOrig){d[p]=Math.max(0,Math.round(d[p]*0.65));d[p+1]=Math.max(0,Math.round(d[p+1]*0.65));d[p+2]=Math.max(0,Math.round(d[p+2]*0.65));}
+        else{d[p]=tr;d[p+1]=tg;d[p+2]=tb;}
+        d[p+3]=255;
       }
-
-      wCtx.putImageData(imgData, 0, 0);
-      autoTrimAndRender(work);
+      wCtx.putImageData(imgData,0,0);autoTrimAndRender(work);
     }
-
-    function getPadPos(e) {
-      const r = pad.getBoundingClientRect();
-      return [(e.clientX - r.left) * (pad.width / r.width), (e.clientY - r.top) * (pad.height / r.height)];
-    }
-
-    pad.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); pad.setPointerCapture(e.pointerId);
-      padHistory.push(pCtx.getImageData(0, 0, pad.width, pad.height));
-      if (padHistory.length > 20) padHistory.shift();
-      isDrawing = true; mode = 'draw';
-      const [x, y] = getPadPos(e);
-      pCtx.beginPath(); pCtx.arc(x, y, pCtx.lineWidth / 2, 0, Math.PI * 2); pCtx.fill();
-      pCtx.beginPath(); pCtx.moveTo(x, y);
-      copyPadToOutput();
-    });
-
-    pad.addEventListener('pointermove', (e) => {
-      if (!isDrawing) return;
-      e.preventDefault();
-      const [x, y] = getPadPos(e);
-      pCtx.lineTo(x, y); pCtx.stroke();
-      copyPadToOutput();
-    });
-
-    ['pointerup', 'pointercancel'].forEach(ev => pad.addEventListener(ev, () => { isDrawing = false; }));
-
-    function copyPadToOutput() {
-      padWorkCtx.clearRect(0, 0, padWork.width, padWork.height);
-      padWorkCtx.drawImage(pad, 0, 0);
-      autoTrimAndRender(padWork);
-    }
-
-    function undoPad() {
-      if (!padHistory.length) return;
-      pCtx.putImageData(padHistory.pop(), 0, 0);
-      mode = 'draw';
-      copyPadToOutput();
-    }
-
-    function clearPad() {
-      pCtx.clearRect(0, 0, pad.width, pad.height);
-      padHistory = [];
-      mode = 'draw';
-      copyPadToOutput();
-    }
-
-    function downloadSig(fmt) {
-      if (!hasSignature) return alert('Please upload or draw a signature first!');
-      const a = document.createElement('a');
-      if (fmt === 'jpg') {
-        const c = document.createElement('canvas'); c.width = outCanvas.width; c.height = outCanvas.height;
-        const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(outCanvas, 0, 0);
-        a.href = c.toDataURL('image/jpeg', 0.95);
-        a.download = 'signature-white-bg.jpg';
-      } else {
-        a.href = outCanvas.toDataURL('image/png');
-        a.download = 'signature-transparent.png';
-      }
+    function getPadPos(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*(pad.width/r.width),(e.clientY-r.top)*(pad.height/r.height)];}
+    pad.addEventListener('pointerdown',(e)=>{e.preventDefault();pad.setPointerCapture(e.pointerId);padHistory.push(pCtx.getImageData(0,0,pad.width,pad.height));if(padHistory.length>20)padHistory.shift();isDrawing=true;mode='draw';const[x,y]=getPadPos(e);pCtx.beginPath();pCtx.arc(x,y,pCtx.lineWidth/2,0,Math.PI*2);pCtx.fill();pCtx.beginPath();pCtx.moveTo(x,y);copyPadToOutput();});
+    pad.addEventListener('pointermove',(e)=>{if(!isDrawing)return;e.preventDefault();const[x,y]=getPadPos(e);pCtx.lineTo(x,y);pCtx.stroke();copyPadToOutput();});
+    ['pointerup','pointercancel'].forEach(ev=>pad.addEventListener(ev,()=>{isDrawing=false;}));
+    function copyPadToOutput(){padWorkCtx.clearRect(0,0,padWork.width,padWork.height);padWorkCtx.drawImage(pad,0,0);autoTrimAndRender(padWork);}
+    function undoPad(){if(!padHistory.length)return;pCtx.putImageData(padHistory.pop(),0,0);mode='draw';copyPadToOutput();}
+    function clearPad(){pCtx.clearRect(0,0,pad.width,pad.height);padHistory=[];mode='draw';copyPadToOutput();}
+    function downloadSig(fmt){
+      if(!hasSignature)return alert('Please upload or draw a signature first!');
+      const a=document.createElement('a');
+      if(fmt==='jpg'){const c=document.createElement('canvas');c.width=outCanvas.width;c.height=outCanvas.height;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(outCanvas,0,0);a.href=c.toDataURL('image/jpeg',0.95);a.download='signature-white-bg.jpg';}
+      else{a.href=outCanvas.toDataURL('image/png');a.download='signature-transparent.png';}
       a.click();
     }
   </script>

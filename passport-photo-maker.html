@@ -32,7 +32,19 @@
 
       <!-- Left: Preview -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
-        <canvas id="passport-canvas" width="600" height="600" class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+        <div class="w-full flex justify-end mb-2">
+          <button id="guide-btn" type="button" onclick="toggleGuide()"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-sky-300">
+            Face Guide: ON
+          </button>
+        </div>
+
+        <div class="relative inline-block leading-none">
+          <canvas id="passport-canvas" width="600" height="600" class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+          <svg id="face-guide-svg" viewBox="0 0 100 100" preserveAspectRatio="none"
+            class="absolute inset-0 w-full h-full pointer-events-none rounded-xl"></svg>
+        </div>
+
         <p id="ai-status" class="hidden text-xs text-amber-400 mt-2 text-center font-medium"></p>
 
         <div class="grid grid-cols-2 gap-3 w-full mt-4">
@@ -58,7 +70,7 @@
         <!-- Size Preset -->
         <div>
           <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">2. Photo Size</label>
-          <select id="preset-select" onchange="renderPassportPhoto()"
+          <select id="preset-select" onchange="onPresetChange()"
             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
             <option value="600x600">US / India Passport (2×2 inch • 600×600)</option>
             <option value="413x531">UK / Schengen / India Visa (35×45 mm)</option>
@@ -84,13 +96,18 @@
           </div>
         </div>
 
-        <!-- Sliders -->
+        <!-- Smart Auto-Fit + Sliders -->
         <div class="space-y-3 pt-2 border-t border-slate-800">
+          <button id="autofit-btn" type="button" onclick="autoFitHeadShoulders()"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold tracking-wide transition">
+            🎯 Auto-Fit Head & Shoulders
+          </button>
+
           <div>
             <div class="flex justify-between text-xs text-slate-300 mb-1">
               <span>Zoom</span><span id="zoom-val" class="font-bold text-indigo-400">100%</span>
             </div>
-            <input id="zoom-range" type="range" min="50" max="400" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+            <input id="zoom-range" type="range" min="50" max="400" value="100" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
           </div>
 
           <div>
@@ -103,11 +120,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Left / Right</span>
-              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
             </div>
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Up / Down</span>
-              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
             </div>
           </div>
 
@@ -118,30 +135,30 @@
 
       </div>
     </div>
+
     <article class="mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
-  <h2 class="text-xl font-bold text-white">How to Make an Official Passport &amp; Visa Photo Online</h2>
-  <p>Creating a compliant passport or visa photo does not require visiting an expensive studio or installing heavy editing software. ZupFile's free Passport &amp; Visa Photo Maker formats your portrait to exact government dimensions at crisp 300 DPI print quality directly inside your browser.</p>
-  <ol class="list-decimal pl-5 space-y-2">
-    <li><strong class="text-white">Upload Your Portrait:</strong> Select a clear, front-facing photo taken in even lighting against a plain wall with a neutral facial expression.</li>
-    <li><strong class="text-white">Choose Your Country Size:</strong> Pick standard presets including US &amp; India Passport (2&times;2 inch / 600&times;600 px), UK, Schengen &amp; India Visa (35&times;45 mm), Canada Visa, or India PAN Card dimensions.</li>
-    <li><strong class="text-white">Adjust Framing &amp; Background:</strong> Use the zoom, brightness, and position sliders to center your head properly, and toggle background removal to apply a clean white, off-white, blue, or light grey backdrop.</li>
-    <li><strong class="text-white">Download High-Resolution File:</strong> Save your finished 300 DPI JPG or PNG photo. To print multiple copies cheaply, arrange them on a 4&times;6 sheet using our <a href="8-photo-print-sheet.html" class="text-indigo-400 underline hover:text-indigo-300">8-Photo Printable Sheet Maker</a>.</li>
-  </ol>
+      <h2 class="text-xl font-bold text-white">How to Make an Official Passport &amp; Visa Photo Online</h2>
+      <p>Creating a compliant passport or visa photo does not require visiting an expensive studio or installing heavy editing software. ZupFile's free Passport &amp; Visa Photo Maker formats your portrait to exact government dimensions at crisp 300 DPI print quality directly inside your browser.</p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><strong class="text-white">Upload Your Portrait:</strong> Select a clear, front-facing photo taken in even lighting against a plain wall with a neutral facial expression.</li>
+        <li><strong class="text-white">Choose Your Country Size:</strong> Pick standard presets including US &amp; India Passport (2&times;2 inch / 600&times;600 px), UK, Schengen &amp; India Visa (35&times;45 mm), Canada Visa, or India PAN Card dimensions.</li>
+        <li><strong class="text-white">Auto-Fit Framing &amp; Background:</strong> Tap Auto-Fit Head &amp; Shoulders (or fine-tune with sliders) so your head and shoulders align inside the guide with proper top headroom, and toggle background removal for a clean backdrop.</li>
+        <li><strong class="text-white">Download High-Resolution File:</strong> Save your finished 300 DPI JPG or PNG photo. To print multiple copies cheaply, arrange them on a 4&times;6 sheet using our <a href="8-photo-print-sheet.html" class="text-indigo-400 underline hover:text-indigo-300">8-Photo Printable Sheet Maker</a>.</li>
+      </ol>
 
-  <h3 class="text-lg font-bold text-white pt-2">Why Use ZupFile Passport Photo Maker</h3>
-  <ul class="list-disc pl-5 space-y-2">
-    <li><strong class="text-white">Private Browser-Based Processing:</strong> Your personal ID photos are processed locally on your device and are not uploaded or stored on any external server.</li>
-    <li><strong class="text-white">Official 300 DPI Print Quality:</strong> Every exported photo meets strict embassy and consulate pixel density requirements without blurriness.</li>
-    <li><strong class="text-white">Completely Free &amp; No Watermarks:</strong> Create and download unlimited passport, visa, green card, or ID photos with zero signups or hidden fees.</li>
-  </ul>
+      <h3 class="text-lg font-bold text-white pt-2">Why Use ZupFile Passport Photo Maker</h3>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong class="text-white">Private Browser-Based Processing:</strong> Your personal ID photos are processed locally on your device and are not uploaded or stored on any external server.</li>
+        <li><strong class="text-white">Official 300 DPI Print Quality:</strong> Every exported photo meets strict embassy and consulate pixel density requirements without blurriness.</li>
+        <li><strong class="text-white">Completely Free &amp; No Watermarks:</strong> Create and download unlimited passport, visa, green card, or ID photos with zero signups or hidden fees.</li>
+      </ul>
 
-  <h3 class="text-lg font-bold text-white pt-2">Frequently Asked Questions (FAQ)</h3>
-  <p><strong class="text-white">What photo size is required for US and Indian passports?</strong><br>
-  Both the US State Department and Indian Passport Seva require a square 2&times;2 inch (51&times;51 mm) photo, which equals 600&times;600 pixels at 300 DPI with a plain white or off-white background.</p>
-  <p><strong class="text-white">Are my personal photos uploaded to any cloud server?</strong><br>
-  No. All background removal, cropping, and 300 DPI rendering happen locally inside your phone or computer browser.</p>
+      <h3 class="text-lg font-bold text-white pt-2">Frequently Asked Questions (FAQ)</h3>
+      <p><strong class="text-white">What photo size is required for US and Indian passports?</strong><br>
+      Both the US State Department and Indian Passport Seva require a square 2&times;2 inch (51&times;51 mm) photo, which equals 600&times;600 pixels at 300 DPI with a plain white or off-white background.</p>
+      <p><strong class="text-white">Are my personal photos uploaded to any cloud server?</strong><br>
+      No. All background removal, cropping, and 300 DPI rendering happen locally inside your phone or computer browser.</p>
     </article>
-    
   </main>
 
   <script>
@@ -151,8 +168,49 @@
     let bgColor = '#ffffff';
     let segmenter = null;
 
+    let guideVisible = true;
+    let faceDetector = null;
+    let faceScriptLoaded = false;
+    let detectedFaceBox = null;
+    let autoFitLocked = false;
+
     const canvas = document.getElementById('passport-canvas');
     const ctx = canvas.getContext('2d');
+
+    const PRESET_SPECS = {
+      '600x600': { headRatio: 0.58, topMargin: 0.11, headRx: 18, headRy: 25, shoulderY: 72 },
+      '413x531': { headRatio: 0.68, topMargin: 0.09, headRx: 22, headRy: 29, shoulderY: 76 },
+      '420x540': { headRatio: 0.68, topMargin: 0.09, headRx: 22, headRy: 29, shoulderY: 76 },
+      '295x413': { headRatio: 0.62, topMargin: 0.10, headRx: 21, headRy: 27, shoulderY: 74 }
+    };
+
+    function getCurrentSpec() {
+      const key = document.getElementById('preset-select').value;
+      return PRESET_SPECS[key] || PRESET_SPECS['600x600'];
+    }
+
+    function updateGuideOverlay() {
+      const svg = document.getElementById('face-guide-svg');
+      if (!svg) return;
+      svg.style.display = guideVisible ? 'block' : 'none';
+      const spec = getCurrentSpec();
+      const topY = (spec.topMargin * 100).toFixed(1);
+      const headCy = (spec.topMargin * 100 + spec.headRy).toFixed(1);
+      const sY = spec.shoulderY;
+
+      svg.innerHTML = `
+        <line x1="22" y1="${topY}" x2="78" y2="${topY}" stroke="rgba(14,165,233,0.75)" stroke-width="0.6" stroke-dasharray="2,2" />
+        <ellipse cx="50" cy="${headCy}" rx="${spec.headRx}" ry="${spec.headRy}" fill="none" stroke="rgba(14,165,233,0.85)" stroke-width="0.85" stroke-dasharray="2.5,2" />
+        <path d="M 10 98 Q 15 ${sY} 35 ${sY - 2} M 90 98 Q 85 ${sY} 65 ${sY - 2}" fill="none" stroke="rgba(14,165,233,0.85)" stroke-width="0.85" stroke-dasharray="2.5,2" />
+      `;
+    }
+
+    function toggleGuide() {
+      guideVisible = !guideVisible;
+      const btn = document.getElementById('guide-btn');
+      btn.innerText = guideVisible ? 'Face Guide: ON' : 'Face Guide: OFF';
+      updateGuideOverlay();
+    }
 
     function setSmooth(context) {
       context.imageSmoothingEnabled = true;
@@ -170,6 +228,7 @@
       ctx.fillText('Upload Photo to Preview', canvas.width / 2, canvas.height / 2);
     }
 
+    updateGuideOverlay();
     drawPlaceholder();
 
     document.getElementById('photo-input').addEventListener('change', (e) => {
@@ -181,6 +240,9 @@
         img.onload = () => {
           uploadedImg = img;
           personCanvas = null;
+          detectedFaceBox = null;
+          autoFitLocked = false;
+          resetSliderBounds();
           document.getElementById('zoom-range').value = 100;
           document.getElementById('bright-range').value = 100;
           document.getElementById('offset-x').value = 0;
@@ -192,6 +254,20 @@
       };
       reader.readAsDataURL(file);
     });
+
+    function onPresetChange() {
+      updateGuideOverlay();
+      if (autoFitLocked && detectedFaceBox && uploadedImg) {
+        applyFaceFraming(detectedFaceBox);
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    function manualSliderChange() {
+      autoFitLocked = false;
+      renderPassportPhoto();
+    }
 
     function setBgColor(hex) {
       bgColor = hex;
@@ -221,12 +297,118 @@
       }
     }
 
+    function resetSliderBounds() {
+      const ox = document.getElementById('offset-x');
+      const oy = document.getElementById('offset-y');
+      ox.min = -300; ox.max = 300;
+      oy.min = -300; oy.max = 300;
+    }
+
     function resetSliders() {
+      autoFitLocked = false;
+      resetSliderBounds();
       document.getElementById('zoom-range').value = 100;
       document.getElementById('bright-range').value = 100;
       document.getElementById('offset-x').value = 0;
       document.getElementById('offset-y').value = 0;
       renderPassportPhoto();
+    }
+
+    function loadFaceDetectionScript() {
+      if (faceScriptLoaded || window.FaceDetection) {
+        faceScriptLoaded = true;
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js';
+        s.crossOrigin = 'anonymous';
+        s.onload = () => { faceScriptLoaded = true; resolve(); };
+        s.onerror = () => reject(new Error('Script load failed'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function applyFaceFraming(box) {
+      const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
+      const source = (removeBgEnabled && personCanvas) ? personCanvas : uploadedImg;
+      if (!source || !box) return;
+
+      const spec = getCurrentSpec();
+      const srcHeadH = box.height * source.height * 1.38;
+      const targetDrawHeadH = h * spec.headRatio;
+      const coverScale = Math.max(w / source.width, h / source.height);
+
+      let rawZoomPct = Math.round(((targetDrawHeadH / srcHeadH) / coverScale) * 100);
+      rawZoomPct = Math.max(50, Math.min(400, rawZoomPct));
+      const zoom = rawZoomPct / 100;
+
+      const baseScale = coverScale * zoom;
+      const drawW = source.width * baseScale;
+      const drawH = source.height * baseScale;
+
+      const offX = ((w / 2) - ((w - drawW) / 2 + box.xCenter * drawW)) / zoom;
+      const crownNormY = Math.max(0, box.yCenter - 0.84 * box.height);
+      const baseDy = drawH > h ? (h - drawH) * 0.02 : (h - drawH) / 2;
+      const offY = ((spec.topMargin * h) - baseDy - (crownNormY * drawH)) / zoom;
+
+      const oxInput = document.getElementById('offset-x');
+      const oyInput = document.getElementById('offset-y');
+      const maxRangeX = Math.max(300, Math.ceil(Math.abs(offX) + 60));
+      const maxRangeY = Math.max(300, Math.ceil(Math.abs(offY) + 60));
+      oxInput.min = -maxRangeX; oxInput.max = maxRangeX;
+      oyInput.min = -maxRangeY; oyInput.max = maxRangeY;
+
+      document.getElementById('zoom-range').value = rawZoomPct;
+      oxInput.value = Math.round(offX);
+      oyInput.value = Math.round(offY);
+
+      autoFitLocked = true;
+      renderPassportPhoto();
+    }
+
+    async function autoFitHeadShoulders() {
+      if (!uploadedImg) {
+        alert('Please upload a photo first!');
+        return;
+      }
+      if (detectedFaceBox) {
+        applyFaceFraming(detectedFaceBox);
+        return;
+      }
+
+      const status = document.getElementById('ai-status');
+      const btn = document.getElementById('autofit-btn');
+      btn.disabled = true;
+      status.innerText = 'Detecting head & shoulders for selected country size...';
+      status.classList.remove('hidden');
+
+      try {
+        await loadFaceDetectionScript();
+        if (!faceDetector) {
+          faceDetector = new FaceDetection({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+          });
+          faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+          faceDetector.onResults((results) => {
+            btn.disabled = false;
+            if (results.detections && results.detections.length > 0) {
+              detectedFaceBox = results.detections[0].boundingBox;
+              status.classList.add('hidden');
+              applyFaceFraming(detectedFaceBox);
+            } else {
+                            status.innerText = 'Could not auto-detect face — use Zoom & Move sliders to align with the guide.';
+              
+              
+              
+            }
+          });
+        }
+        await faceDetector.send({ image: uploadedImg });
+      } catch (err) {
+        btn.disabled = false;
+        status.innerText = 'Auto-fit unavailable offline — align your head & shoulders with the dotted guide.';
+      }
     }
 
     function boxBlur(src, dst, w, h, r) {
@@ -381,7 +563,7 @@
       const brightInput = document.getElementById('bright-range');
 
       const rawZoom = Number(zoomInput.value);
-      const snappedZoom = snapNearHundred(rawZoom, 2);
+      const snappedZoom = autoFitLocked ? rawZoom : snapNearHundred(rawZoom, 2);
       if (snappedZoom !== rawZoom) zoomInput.value = snappedZoom;
 
       const rawBright = Number(brightInput.value);
@@ -400,7 +582,7 @@
       const drawW = source.width * baseScale;
       const drawH = source.height * baseScale;
       const dx = (w - drawW) / 2 + (offX * zoom);
-      const dy = (drawH > h ? (h - drawH) * 0.08 : (h - drawH) / 2) + (offY * zoom);
+      const dy = (drawH > h ? (h - drawH) * 0.02 : (h - drawH) / 2) + (offY * zoom);
 
       ctx.save();
       ctx.filter = `brightness(${bright}%) contrast(103%)`;
@@ -408,31 +590,50 @@
       ctx.restore();
     }
 
-    function downloadPhoto(format) {
+    function triggerDownload(url, filename, isObjectUrl) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = url;
+      link.click();
+      if (isObjectUrl) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function canvasToBlobAsync(mime, quality) {
+      return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+    }
+
+    async function downloadPhoto(format) {
       if (!uploadedImg) {
         alert('Please upload a photo first!');
         return;
       }
+      const presetVal = document.getElementById('preset-select').value;
+      const isPanCard = presetVal === '295x413';
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
       const filename = `zupfile-passport-photo.${format === 'png' ? 'png' : 'jpg'}`;
+
       if (canvas.toBlob) {
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.download = filename;
-          link.href = url;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }, mime, 0.98);
+        let quality = 0.98;
+        let blob = await canvasToBlobAsync(mime, quality);
+
+        // Keep India PAN Card JPG under 50 KB automatically
+        if (isPanCard && format === 'jpg' && blob) {
+          const maxBytes = 49 * 1024;
+          while (blob.size > maxBytes && quality > 0.45) {
+            quality = Math.max(0.45, quality - 0.07);
+            blob = await canvasToBlobAsync(mime, quality);
+          }
+        }
+
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, filename, true);
       } else {
-        const link = document.createElement('a');
-        link.download = filename;
-        link.href = canvas.toDataURL(mime, 0.98);
-        link.click();
+        triggerDownload(canvas.toDataURL(mime, 0.98), filename, false);
       }
     }
   </script>
 </body>
-          </html>
-  
+</html>
+
+        

@@ -239,7 +239,8 @@
             ctx.beginPath();
             ctx.rect(x, y, cellW, cellH);
             ctx.clip();
-            ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
+                        ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y, dw, dh);
+            
             ctx.restore();
           } else {
             ctx.fillStyle = '#f1f5f9';

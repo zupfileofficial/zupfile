@@ -34,7 +34,21 @@
 
       <!-- Left: Preview -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
-        <canvas id="passport-canvas" width="295" height="413" class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+        <div class="w-full flex items-center justify-between mb-2">
+          <span id="spec-badge" class="text-[11px] font-semibold text-slate-400">295×413 px • &lt;50 KB JPG</span>
+          <button id="guide-btn" type="button" onclick="toggleGuide()"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-sky-300">
+            Face Guide: ON
+          </button>
+        </div>
+
+        <div class="relative inline-block leading-none">
+          <canvas id="passport-canvas" width="295" height="413"
+            class="block h-[230px] md:h-[300px] w-auto max-w-full rounded-xl border border-slate-700 bg-slate-100"></canvas>
+          <svg id="face-guide-svg" viewBox="0 0 100 100" preserveAspectRatio="none"
+            class="absolute inset-0 w-full h-full pointer-events-none rounded-xl"></svg>
+        </div>
+
         <p id="ai-status" class="hidden text-xs text-amber-400 mt-2 text-center font-medium"></p>
 
         <div class="grid grid-cols-2 gap-3 w-full mt-4">
@@ -60,7 +74,7 @@
         <!-- Size Preset -->
         <div>
           <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">2. Photo Size</label>
-          <select id="preset-select" onchange="renderPassportPhoto()"
+          <select id="preset-select" onchange="onPresetChange()"
             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
             <option value="295x413" selected>India PAN Card (25×35 mm • 295×413 px)</option>
             <option value="413x531">Indian Passport / OCI / UK / Schengen (35×45 mm • 413×531 px)</option>
@@ -86,13 +100,18 @@
           </div>
         </div>
 
-        <!-- Sliders -->
+        <!-- Smart Auto-Fit + Sliders -->
         <div class="space-y-3 pt-2 border-t border-slate-800">
+          <button id="autofit-btn" type="button" onclick="autoFitHeadShoulders()"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold tracking-wide transition">
+            🎯 Auto-Fit Head &amp; Shoulders
+          </button>
+
           <div>
             <div class="flex justify-between text-xs text-slate-300 mb-1">
               <span>Zoom</span><span id="zoom-val" class="font-bold text-indigo-400">100%</span>
             </div>
-            <input id="zoom-range" type="range" min="50" max="400" value="100" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+            <input id="zoom-range" type="range" min="100" max="350" value="100" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
           </div>
 
           <div>
@@ -105,11 +124,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Left / Right</span>
-              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-x" type="range" min="-300" max="300" value="0" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
             </div>
             <div>
               <span class="block text-xs text-slate-300 mb-1">Move Up / Down</span>
-              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="renderPassportPhoto()" class="w-full accent-indigo-500" />
+              <input id="offset-y" type="range" min="-300" max="300" value="0" oninput="manualSliderChange()" class="w-full accent-indigo-500" />
             </div>
           </div>
 
@@ -128,7 +147,7 @@
         <li><strong class="text-white">Upload a Clear Front-Facing Photo:</strong> Choose a sharp, well-lit portrait with both eyes open, both ears visible, and no shadows across your face.</li>
         <li><strong class="text-white">Keep the 25×35 mm (295×413 px) Preset Selected:</strong> The tool defaults to the standard 2.5×3.5 cm (25×35 mm) aspect ratio required for Indian PAN Card applications.</li>
         <li><strong class="text-white">Set a Plain White Background:</strong> Click <strong class="text-white">Remove BG</strong> to automatically isolate your portrait and place it on a clean white (<code class="text-indigo-300">#FFFFFF</code>) backdrop.</li>
-        <li><strong class="text-white">Center Face &amp; Download JPG:</strong> Use the zoom and position sliders so your face and shoulders are properly framed, then download your JPG. Also need a clean signature scan for your PAN application? Use our <a href="signature-extractor.html" class="text-indigo-400 underline hover:text-indigo-300">Digital Signature Extractor</a>.</li>
+        <li><strong class="text-white">Center Face &amp; Download JPG:</strong> Tap Auto-Fit Head &amp; Shoulders (or use the zoom and position sliders) so your face and shoulders are properly framed, then download your JPG. Also need a clean signature scan for your PAN application? Use our <a href="signature-extractor.html" class="text-indigo-400 underline hover:text-indigo-300">Digital Signature Extractor</a>.</li>
       </ol>
 
       <h3 class="text-lg font-bold text-white pt-2">NSDL &amp; UTIITSL PAN Photo Guidelines</h3>
@@ -146,15 +165,67 @@
     </article>
 
   </main>
-    <script>
+
+  <script>
     let uploadedImg = null;
     let personCanvas = null;
     let removeBgEnabled = false;
     let bgColor = '#ffffff';
     let segmenter = null;
 
+    let guideVisible = true;
+    let faceDetector = null;
+    let faceScriptLoaded = false;
+    let detectedFaceData = null;
+    let autoFitLocked = false;
+
     const canvas = document.getElementById('passport-canvas');
     const ctx = canvas.getContext('2d');
+
+    const PRESET_SPECS = {
+      '295x413': { headRatio: 0.62, topMargin: 0.10, eyeLine: 0.395, label: '295×413 px • <50 KB JPG' },
+      '413x531': { headRatio: 0.68, topMargin: 0.09, eyeLine: 0.410, label: '413×531 px • 35×45 mm' },
+      '600x600': { headRatio: 0.57, topMargin: 0.11, eyeLine: 0.385, label: '600×600 px • 2×2 in' },
+      '420x540': { headRatio: 0.68, topMargin: 0.09, eyeLine: 0.410, label: '420×540 px • 35×45 mm' }
+    };
+
+    function getCurrentSpec() {
+      const key = document.getElementById('preset-select').value;
+      return PRESET_SPECS[key] || PRESET_SPECS['295x413'];
+    }
+
+    function updateGuideOverlay() {
+      const svg = document.getElementById('face-guide-svg');
+      const badge = document.getElementById('spec-badge');
+      const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
+      const spec = getCurrentSpec();
+
+      if (badge) badge.innerText = spec.label;
+      if (!svg) return;
+      svg.style.display = guideVisible ? 'block' : 'none';
+
+      const topY = spec.topMargin * 100;
+      const headRy = (spec.headRatio * 100) / 2;
+      const headCy = topY + headRy;
+      const chinY = topY + (spec.headRatio * 100);
+      const eyeY = spec.eyeLine * 100;
+      const headRx = Math.min(34, headRy * 0.72 * (h / w));
+      const shoulderTopY = Math.min(86, chinY + 4.5);
+
+      svg.innerHTML = `
+        <line x1="22" y1="${topY.toFixed(1)}" x2="78" y2="${topY.toFixed(1)}" stroke="rgba(14,165,233,0.75)" stroke-width="0.6" stroke-dasharray="2,2" />
+        <line x1="12" y1="${eyeY.toFixed(1)}" x2="21" y2="${eyeY.toFixed(1)}" stroke="rgba(14,165,233,0.7)" stroke-width="0.6" />
+        <line x1="79" y1="${eyeY.toFixed(1)}" x2="88" y2="${eyeY.toFixed(1)}" stroke="rgba(14,165,233,0.7)" stroke-width="0.6" />
+        <ellipse cx="50" cy="${headCy.toFixed(1)}" rx="${headRx.toFixed(1)}" ry="${headRy.toFixed(1)}" fill="none" stroke="rgba(14,165,233,0.85)" stroke-width="0.85" stroke-dasharray="2.5,2" />
+        <path d="M 6 99 Q 14 ${shoulderTopY.toFixed(1)} 34 ${(shoulderTopY - 1).toFixed(1)} M 94 99 Q 86 ${shoulderTopY.toFixed(1)} 66 ${(shoulderTopY - 1).toFixed(1)}" fill="none" stroke="rgba(14,165,233,0.85)" stroke-width="0.85" stroke-dasharray="2.5,2" />
+      `;
+    }
+
+    function toggleGuide() {
+      guideVisible = !guideVisible;
+      document.getElementById('guide-btn').innerText = guideVisible ? 'Face Guide: ON' : 'Face Guide: OFF';
+      updateGuideOverlay();
+    }
 
     function setSmooth(context) {
       context.imageSmoothingEnabled = true;
@@ -169,9 +240,10 @@
       const fontSize = Math.max(12, Math.round(canvas.width / 22));
       ctx.font = `bold ${fontSize}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('Upload Photo to Preview (25×35 mm)', canvas.width / 2, canvas.height / 2);
+      ctx.fillText('Upload Photo (25×35 mm)', canvas.width / 2, canvas.height / 2);
     }
 
+    updateGuideOverlay();
     drawPlaceholder();
 
     document.getElementById('photo-input').addEventListener('change', (e) => {
@@ -183,6 +255,9 @@
         img.onload = () => {
           uploadedImg = img;
           personCanvas = null;
+          detectedFaceData = null;
+          autoFitLocked = false;
+          resetSliderBounds();
           document.getElementById('zoom-range').value = 100;
           document.getElementById('bright-range').value = 100;
           document.getElementById('offset-x').value = 0;
@@ -194,6 +269,20 @@
       };
       reader.readAsDataURL(file);
     });
+
+    function onPresetChange() {
+      updateGuideOverlay();
+      if (autoFitLocked && detectedFaceData && uploadedImg) {
+        applyFaceFraming(detectedFaceData);
+      } else {
+        renderPassportPhoto();
+      }
+    }
+
+    function manualSliderChange() {
+      autoFitLocked = false;
+      renderPassportPhoto();
+    }
 
     function setBgColor(hex) {
       bgColor = hex;
@@ -215,7 +304,6 @@
     async function toggleBgRemove() {
       removeBgEnabled = !removeBgEnabled;
       updateBgButton();
-
       if (removeBgEnabled && uploadedImg && !personCanvas) {
         await runSegmentation();
       } else {
@@ -223,7 +311,16 @@
       }
     }
 
+    function resetSliderBounds() {
+      const ox = document.getElementById('offset-x');
+      const oy = document.getElementById('offset-y');
+      ox.min = -300; ox.max = 300;
+      oy.min = -300; oy.max = 300;
+    }
+
     function resetSliders() {
+      autoFitLocked = false;
+      resetSliderBounds();
       document.getElementById('zoom-range').value = 100;
       document.getElementById('bright-range').value = 100;
       document.getElementById('offset-x').value = 0;
@@ -231,34 +328,129 @@
       renderPassportPhoto();
     }
 
+    function loadFaceDetectionScript() {
+      if (faceScriptLoaded || window.FaceDetection) {
+        faceScriptLoaded = true;
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js';
+        s.crossOrigin = 'anonymous';
+        s.onload = () => { faceScriptLoaded = true; resolve(); };
+        s.onerror = () => reject(new Error('Script load failed'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function applyFaceFraming(faceData) {
+      const [w, h] = document.getElementById('preset-select').value.split('x').map(Number);
+      const source = (removeBgEnabled && personCanvas) ? personCanvas : uploadedImg;
+      if (!source || !faceData) return;
+
+      const { box, eyeMidX } = faceData;
+      const spec = getCurrentSpec();
+
+      const srcHeadH = box.height * source.height * 1.38;
+      const targetDrawHeadH = h * spec.headRatio;
+      const coverScale = Math.max(w / source.width, h / source.height);
+
+      let rawZoomPct = Math.round(((targetDrawHeadH / srcHeadH) / coverScale) * 100);
+      rawZoomPct = Math.max(100, Math.min(350, rawZoomPct));
+      const zoom = rawZoomPct / 100;
+
+      const baseScale = coverScale * zoom;
+      const drawW = source.width * baseScale;
+      const drawH = source.height * baseScale;
+
+      const centerNormX = eyeMidX || box.xCenter;
+      let desiredDx = (w / 2) - (centerNormX * drawW);
+      desiredDx = Math.max(w - drawW, Math.min(0, desiredDx));
+      const offX = (desiredDx - (w - drawW) / 2) / zoom;
+
+      const crownNormY = Math.max(0, box.yCenter - 0.88 * box.height);
+      let desiredDy = (spec.topMargin * h) - (crownNormY * drawH);
+      desiredDy = Math.max(h - drawH, Math.min(0, desiredDy));
+      const baseDy = drawH > h ? (h - drawH) * 0.04 : (h - drawH) / 2;
+      const offY = (desiredDy - baseDy) / zoom;
+
+       const oxInput = document.getElementById('offset-x');
+      const oyInput = document.getElementById('offset-y');
+      const maxRangeX = Math.max(300, Math.ceil(Math.abs(offX) + 60));
+      const maxRangeY = Math.max(300, Math.ceil(Math.abs(offY) + 60));
+      oxInput.min = -maxRangeX; oxInput.max = maxRangeX;
+      oyInput.min = -maxRangeY; oyInput.max = maxRangeY;
+
+      document.getElementById('zoom-range').value = rawZoomPct;
+      oxInput.value = Math.round(offX);
+      oyInput.value = Math.round(offY);
+
+      autoFitLocked = true;
+      renderPassportPhoto();
+    }
+
+    async function autoFitHeadShoulders() {
+      if (!uploadedImg) {
+        alert('Please upload a photo first!');
+        return;
+      }
+      if (detectedFaceData) {
+        applyFaceFraming(detectedFaceData);
+        return;
+      }
+
+      const status = document.getElementById('ai-status');
+      const btn = document.getElementById('autofit-btn');
+      btn.disabled = true;
+      status.innerText = 'Detecting eyes, head & shoulders for PAN Card size...';
+      status.classList.remove('hidden');
+
+      try {
+        await loadFaceDetectionScript();
+        if (!faceDetector) {
+          faceDetector = new FaceDetection({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+          });
+          faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+          faceDetector.onResults((results) => {
+            btn.disabled = false;
+            if (results.detections && results.detections.length > 0) {
+              const det = results.detections[0];
+              const lm = det.landmarks || [];
+              const eyeMidX = (lm.length >= 2) ? (lm[0].x + lm[1].x) / 2 : det.boundingBox.xCenter;
+              detectedFaceData = { box: det.boundingBox, eyeMidX };
+              status.classList.add('hidden');
+              applyFaceFraming(detectedFaceData);
+            } else {
+              status.innerText = 'Could not auto-detect face — use Zoom & Move sliders to align with the guide.';
+            }
+          });
+        }
+        await faceDetector.send({ image: uploadedImg });
+      } catch (err) {
+        btn.disabled = false;
+        status.innerText = 'Auto-fit unavailable offline — align your head & shoulders with the dotted guide.';
+      }
+    }
+
     function boxBlur(src, dst, w, h, r) {
       const temp = new Float32Array(w * h);
       const inv = 1 / (2 * r + 1);
-
       for (let y = 0; y < h; y++) {
         const row = y * w;
         let sum = 0;
-        for (let k = -r; k <= r; k++) {
-          sum += src[row + Math.max(0, Math.min(w - 1, k))];
-        }
+        for (let k = -r; k <= r; k++) sum += src[row + Math.max(0, Math.min(w - 1, k))];
         for (let x = 0; x < w; x++) {
           temp[row + x] = sum * inv;
-          const addX = Math.min(w - 1, x + r + 1);
-          const remX = Math.max(0, x - r);
-          sum += src[row + addX] - src[row + remX];
+          sum += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
         }
       }
-
       for (let x = 0; x < w; x++) {
         let sum = 0;
-        for (let k = -r; k <= r; k++) {
-          sum += temp[Math.max(0, Math.min(h - 1, k)) * w + x];
-        }
+        for (let k = -r; k <= r; k++) sum += temp[Math.max(0, Math.min(h - 1, k)) * w + x];
         for (let y = 0; y < h; y++) {
           dst[y * w + x] = sum * inv;
-          const addY = Math.min(h - 1, y + r + 1);
-          const remY = Math.max(0, y - r);
-          sum += temp[addY * w + x] - temp[remY * w + x];
+          sum += temp[Math.min(h - 1, y + r + 1) * w + x] - temp[Math.max(0, y - r) * w + x];
         }
       }
     }
@@ -283,10 +475,7 @@
 
       let usesAlpha = false;
       for (let i = 3; i < data.length; i += 64) {
-        if (data[i] < 250) {
-          usesAlpha = true;
-          break;
-        }
+        if (data[i] < 250) { usesAlpha = true; break; }
       }
 
       const bufA = new Float32Array(len);
@@ -310,9 +499,7 @@
           t = t * t * (3 - 2 * t);
         }
         const idx = i * 4;
-        data[idx] = 255;
-        data[idx + 1] = 255;
-        data[idx + 2] = 255;
+        data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 255;
         data[idx + 3] = Math.round(t * 255);
       }
 
@@ -323,12 +510,10 @@
       outCanvas.height = h;
       const octx = outCanvas.getContext('2d');
       setSmooth(octx);
-
       octx.drawImage(img, 0, 0, w, h);
       octx.globalCompositeOperation = 'destination-in';
       octx.drawImage(maskCanvas, 0, 0, w, h);
       octx.globalCompositeOperation = 'source-over';
-
       return outCanvas;
     }
 
@@ -383,7 +568,7 @@
       const brightInput = document.getElementById('bright-range');
 
       const rawZoom = Number(zoomInput.value);
-      const snappedZoom = snapNearHundred(rawZoom, 2);
+      const snappedZoom = autoFitLocked ? rawZoom : snapNearHundred(rawZoom, 2);
       if (snappedZoom !== rawZoom) zoomInput.value = snappedZoom;
 
       const rawBright = Number(brightInput.value);
@@ -401,8 +586,12 @@
       const baseScale = Math.max(w / source.width, h / source.height) * zoom;
       const drawW = source.width * baseScale;
       const drawH = source.height * baseScale;
-      const dx = (w - drawW) / 2 + (offX * zoom);
-      const dy = (drawH > h ? (h - drawH) * 0.08 : (h - drawH) / 2) + (offY * zoom);
+
+      let dx = (w - drawW) / 2 + (offX * zoom);
+      let dy = (drawH > h ? (h - drawH) * 0.04 : (h - drawH) / 2) + (offY * zoom);
+
+      dx = Math.max(w - drawW, Math.min(0, dx));
+      dy = Math.max(h - drawH, Math.min(0, dy));
 
       ctx.save();
       ctx.filter = `brightness(${bright}%) contrast(103%)`;
@@ -410,22 +599,50 @@
       ctx.restore();
     }
 
-    function downloadPhoto(format) {
+    function triggerDownload(url, filename, isObjectUrl) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = url;
+      link.click();
+      if (isObjectUrl) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function canvasToBlobAsync(mime, quality) {
+      return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+    }
+
+    async function downloadPhoto(format) {
       if (!uploadedImg) {
         alert('Please upload a photo first.');
         return;
       }
+      const presetVal = document.getElementById('preset-select').value;
+      const isPanCard = presetVal === '295x413';
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
       const ext = format === 'png' ? 'png' : 'jpg';
-      const dataUrl = canvas.toDataURL(mime, 0.95);
-      const link = document.createElement('a');
-      link.download = `pan-card-25x35mm-zupfile.${ext}`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const filename = isPanCard ? `pan-card-25x35mm-zupfile.${ext}` : `zupfile-passport-photo.${ext}`;
+
+      if (canvas.toBlob) {
+        let quality = 0.96;
+        let blob = await canvasToBlobAsync(mime, quality);
+
+        // Keep India PAN Card JPG under 50 KB automatically for NSDL / UTIITSL
+        if (isPanCard && format === 'jpg' && blob) {
+          const maxBytes = 49 * 1024;
+          while (blob.size > maxBytes && quality > 0.45) {
+            quality = Math.max(0.45, quality - 0.07);
+            blob = await canvasToBlobAsync(mime, quality);
+          }
+        }
+
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, filename, true);
+      } else {
+        triggerDownload(canvas.toDataURL(mime, 0.95), filename, false);
+        
+      }
     }
   </script>
 </body>
-  </html>
-  
+</html>

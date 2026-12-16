@@ -61,7 +61,8 @@
               <option value="4x6-8">📄 4×6 Inch Postcard — 8 Photos (4×2 Grid • 1800×1200 px)</option>
               <option value="4x6-6">🇺🇸 4×6 Inch Postcard — 6 US 2×2" Photos (3×2 Grid • 1800×1200 px)</option>
               <option value="a4-12">📑 A4 Sheet — 12 Photos (4×3 Grid • 2480×3508 px)</option>
-              <option value="a4-24">📑 A4 Sheet — 24 Photos (4×6 Grid • 2480×3508 px)</option>
+                            <option value="a4-24">📑 A4 Sheet — 20 Photos (4×5 Grid • 2480×3508 px)</option>
+              
             </select>
           </div>
 
@@ -200,7 +201,7 @@
       let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
       if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
       else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 3; }
-      else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 6; }
+      else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 5; }
 
       canvas.width = sheetW;
       canvas.height = sheetH;

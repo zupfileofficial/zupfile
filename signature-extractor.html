@@ -280,12 +280,24 @@
         const k = i * 4, normLum = (lum[i] / Math.max(45, blurB[i])) * 235;
         if (normLum >= lumCut) continue;
         let a = Math.min(1, (lumCut - normLum) / 16);
-        if (rmLines) {
-          const rN = (d[k] / Math.max(40, bgR[i])) * 235, gN = (d[k+1] / Math.max(40, bgG[i])) * 235, bN = (d[k+2] / Math.max(40, bgB[i])) * 235;
-          const bEx = bN - (rN * 0.65 + gN * 0.35);
-          if (bEx <= minBlue) continue;
-          a = Math.min(a, Math.min(1, (bEx - minBlue) / 10));
-        }
+              if (rmLines) {
+        const rN = (d[k] / Math.max(40, bgR[i])) * 235;
+        const gN = (d[k+1] / Math.max(40, bgG[i])) * 235;
+        const bN = (d[k+2] / Math.max(40, bgB[i])) * 235;
+        const bEx = bN - (rN * 0.65 + gN * 0.35);
+        const isBlue = bEx > 7;
+        const isDarkInk = normLum < cutoff - 22;
+        if (!isBlue && !isDarkInk) continue;
+        if (!isDarkInk) a = Math.min(a, Math.min(1, (bEx - 7) / 8));
+              }
+        
+        
+        
+          
+          
+        
+          
+        
         a = a * a * (3 - 2 * a);
         if (inkMode !== 'original') a = Math.pow(a, 0.72);
         alp[i] = Math.round(a * 255);

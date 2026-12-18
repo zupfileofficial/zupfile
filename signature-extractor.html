@@ -55,11 +55,16 @@
               <div><div class="flex justify-between"><span>Cut Right</span><span id="crop-right-val">0%</span></div><input type="range" id="crop-right" min="0" max="85" value="0" oninput="handleCrop('crop-right','crop-left')" class="w-full accent-blue-500" /></div>
             </div>
 
-            <div class="pt-2 border-t border-slate-800/80">
-              <label class="block text-xs text-slate-300 mb-1">2. Shadow & Line Cleanup: <span id="thresh-val" class="text-white font-bold">65%</span></label>
-              <input type="range" id="thresh-range" min="15" max="90" value="65" oninput="processSignature()" class="w-full accent-blue-500" />
-              <p class="text-[11px] text-slate-400 mt-0.5">Right = cleaner background; Left = keep fainter ink.</p>
+                        <div class="!mt-4 pt-4 pb-1 border-t border-slate-800/80">
+              <label class="block text-xs text-slate-300 mb-2.5">2. Shadow & Line Cleanup: <span id="thresh-val" class="text-white font-bold">65%</span></label>
+              <input type="range" id="thresh-range" min="15" max="90" value="65" oninput="processSignature()" class="w-full accent-blue-500 cursor-pointer" />
+              <p class="text-[11px] text-slate-400 mt-2.5 leading-relaxed">Right = cleaner background; Left = keep fainter ink.</p>
             </div>
+
+              
+              
+            
+            
 
             <div class="space-y-2 pt-1">
               <label class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 cursor-pointer select-none">

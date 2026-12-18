@@ -485,12 +485,12 @@
         bufA[i] = (usesAlpha ? data[i * 4 + 3] : data[i * 4]) / 255;
       }
 
-      const radius = Math.max(4, Math.round(Math.max(w, h) / 115));
+      const radius = Math.max(2, Math.round(Math.max(w, h) / 250));
       boxBlur(bufA, bufB, w, h, radius);
       boxBlur(bufB, bufA, w, h, radius);
 
-      const low = 0.66;
-      const high = 0.88;
+      const low = 0.72;
+      const high = 0.90;
       for (let i = 0; i < len; i++) {
         let t = bufA[i];
         if (t <= low) t = 0;

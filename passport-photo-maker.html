@@ -489,8 +489,8 @@
       boxBlur(bufA, bufB, w, h, radius);
       boxBlur(bufB, bufA, w, h, radius);
 
-      const low = 0.40;
-      const high = 0.78;
+      const low = 0.66;
+      const high = 0.88;
       for (let i = 0; i < len; i++) {
         let t = bufA[i];
         if (t <= low) t = 0;

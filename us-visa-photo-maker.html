@@ -460,6 +460,7 @@
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const w = Math.round(img.width * scale);
       const h = Math.round(img.height * scale);
+      const len = w * h;
 
       const maskCanvas = document.createElement('canvas');
       maskCanvas.width = w;
@@ -468,42 +469,12 @@
       setSmooth(mctx);
       mctx.clearRect(0, 0, w, h);
       mctx.drawImage(maskSource, 0, 0, w, h);
-
-      const imgData = mctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-      const len = w * h;
+      const mData = mctx.getImageData(0, 0, w, h).data;
 
       let usesAlpha = false;
-      for (let i = 3; i < data.length; i += 64) {
-        if (data[i] < 250) { usesAlpha = true; break; }
+      for (let i = 3; i < mData.length; i += 64) {
+        if (mData[i] < 250) { usesAlpha = true; break; }
       }
-
-      const bufA = new Float32Array(len);
-      const bufB = new Float32Array(len);
-      for (let i = 0; i < len; i++) {
-        bufA[i] = (usesAlpha ? data[i * 4 + 3] : data[i * 4]) / 255;
-      }
-
-      const radius = Math.max(4, Math.round(Math.max(w, h) / 115));
-      boxBlur(bufA, bufB, w, h, radius);
-      boxBlur(bufB, bufA, w, h, radius);
-
-      const low = 0.40;
-      const high = 0.78;
-            for (let i = 0; i < len; i++) {
-        let t = bufA[i];
-        if (t <= low) t = 0;
-        else if (t >= high) t = 1;
-        else {
-          t = (t - low) / (high - low);
-          t = t * t * (3 - 2 * t);
-        }
-        const idx = i * 4;
-        data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 255;
-        data[idx + 3] = Math.round(t * 255);
-      }
-
-      mctx.putImageData(imgData, 0, 0);
 
       const outCanvas = document.createElement('canvas');
       outCanvas.width = w;
@@ -511,11 +482,69 @@
       const octx = outCanvas.getContext('2d');
       setSmooth(octx);
       octx.drawImage(img, 0, 0, w, h);
-      octx.globalCompositeOperation = 'destination-in';
-      octx.drawImage(maskCanvas, 0, 0, w, h);
-      octx.globalCompositeOperation = 'source-over';
+      const outImg = octx.getImageData(0, 0, w, h);
+      const pData = outImg.data;
+
+      const bufA = new Float32Array(len);
+      const bufB = new Float32Array(len);
+      const bgW = new Float32Array(len);
+      const bgR = new Float32Array(len);
+      const bgG = new Float32Array(len);
+      const bgB = new Float32Array(len);
+
+      for (let i = 0; i < len; i++) {
+        const a = (usesAlpha ? mData[i * 4 + 3] : mData[i * 4]) / 255;
+        bufA[i] = a;
+        if (a < 0.25) {
+          const idx = i * 4;
+          bgW[i] = 1;
+          bgR[i] = pData[idx];
+          bgG[i] = pData[idx + 1];
+          bgB[i] = pData[idx + 2];
+        }
+      }
+
+      const edgeR = Math.max(8, Math.round(Math.max(w, h) / 50));
+      boxBlur(bgW, bgW, w, h, edgeR);
+      boxBlur(bgR, bgR, w, h, edgeR);
+      boxBlur(bgG, bgG, w, h, edgeR);
+      boxBlur(bgB, bgB, w, h, edgeR);
+
+      for (let i = 0; i < len; i++) {
+        if (bufA[i] > 0 && bgW[i] > 0.04) {
+          const idx = i * 4;
+          const dr = pData[idx] - bgR[i] / bgW[i];
+          const dg = pData[idx + 1] - bgG[i] / bgW[i];
+          const db = pData[idx + 2] - bgB[i] / bgW[i];
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist < 58) {
+            const keep = dist <= 34 ? 0 : (dist - 34) / 24;
+            bufA[i] *= keep;
+          }
+        }
+      }
+
+      const radius = Math.max(1, Math.round(Math.max(w, h) / 300));
+      boxBlur(bufA, bufB, w, h, radius);
+      boxBlur(bufB, bufA, w, h, radius);
+
+      const low = 0.52;
+      const high = 0.84;
+      for (let i = 0; i < len; i++) {
+        let t = bufA[i];
+        if (t <= low) t = 0;
+        else if (t >= high) t = 1;
+        else {
+          t = (t - low) / (high - low);
+          t = t * t * (3 - 2 * t);
+        }
+        pData[i * 4 + 3] = Math.round(t * 255);
+      }
+
+      octx.putImageData(outImg, 0, 0);
       return outCanvas;
     }
+
 
     async function runSegmentation() {
       if (!uploadedImg) return;

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resize Image to 20KB, 50KB, 100KB Online — Free Exact KB Resizer | ZupFile</title>
+  <meta name="description" content="Compress any photo or signature to exact 20KB, 50KB, 100KB, or custom KB size in your browser. Ideal for passport, visa, PAN, and exam forms. Zero server uploads." />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-[#090d16]/90 sticky top-0 z-20 backdrop-blur">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-white text-sm">Z</span>
+        <span class="font-bold text-lg tracking-tight text-white">ZupFile</span>
+      </a>
+      <a href="index.html" class="text-xs sm:text-sm text-slate-400 hover:text-white transition">← All Tools</a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 flex-1">
+    <div class="mb-6">
+      <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+        100% Local • Exact KB Target
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Exact KB Photo Resizer</h1>
+      <p class="text-sm text-slate-400 mt-1">Compress photos & signatures under 20KB, 50KB, 100KB, or any custom size for online forms — zero uploads.</p>
+    </div>
+
+    <!-- Status -->
+    <div id="statusBox" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium border"></div>
+
+    <!-- Upload Box -->
+    <label class="block border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-2xl p-6 text-center cursor-pointer bg-slate-900/50 transition mb-5">
+      <input id="imgInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+      <div class="text-3xl mb-2">🖼️</div>
+      <p class="font-semibold text-white">Tap to select a photo or signature</p>
+      <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, WebP • Processed privately on your device</p>
+    </label>
+
+    <!-- Controls -->
+    <div id="controls" class="hidden rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-5">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="min-w-0">
+          <p id="origName" class="font-semibold text-sm text-white truncate"></p>
+          <p id="origMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="resetTool()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold shrink-0">Change</button>
+      </div>
+
+      <!-- Target KB -->
+      <div>
+        <label for="targetKB" class="block text-xs font-semibold text-slate-300 mb-2">Target Max File Size (KB)</label>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="setTarget(20)" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-xs font-bold text-slate-200 transition">20 KB</button>
+          <button type="button" onclick="setTarget(50)" class="preset-btn px-3 py-1.5 rounded-lg bg-blue-600 text-xs font-bold text-white transition">50 KB</button>
+          <button type="button" onclick="setTarget(100)" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-xs font-bold text-slate-200 transition">100 KB</button>
+          <button type="button" onclick="setTarget(200)" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-xs font-bold text-slate-200 transition">200 KB</button>
+          <button type="button" onclick="setTarget(500)" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-xs font-bold text-slate-200 transition">500 KB</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="targetKB" type="number" min="5" max="5000" value="50"
+            class="w-full rounded-xl bg-[#090d16] border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-blue-500 focus:outline-none" />
+          <span class="text-xs font-bold text-slate-400 shrink-0">KB</span>
+        </div>
+      </div>
+
+      <button id="compressBtn" onclick="compressImage()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm transition">
+        Compress to Target KB
+      </button>
+
+      <!-- Result -->
+      <div id="resultBox" class="hidden pt-4 border-t border-slate-800 space-y-4">
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-[#090d16] border border-slate-800">
+            <p class="text-[11px] text-slate-400 uppercase">Original</p>
+            <p id="statOrig" class="text-sm font-bold text-slate-200 mt-0.5"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <p class="text-[11px] text-emerald-400 uppercase">Compressed</p>
+            <p id="statNew" class="text-sm font-extrabold text-emerald-300 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="rounded-xl overflow-hidden bg-[#090d16] border border-slate-800 flex items-center justify-center p-2">
+          <img id="previewImg" alt="Compressed preview" class="max-h-64 object-contain rounded-lg" />
+        </div>
+
+        <button onclick="downloadResult()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+          Download Compressed JPG
+        </button>
+      </div>
+    </div>
+
+    <!-- Privacy Note -->
+    <div class="mt-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4 text-xs text-slate-400 leading-relaxed">
+      <strong class="text-slate-200">100% Private:</strong> Your ID photos and signatures never leave your device. Compression runs directly inside your browser using HTML5 Canvas.
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+    ZupFile — 100% Free Client-Side Tools • <a href="privacy-policy.html" class="hover:text-slate-300 underline">Privacy</a>
+  </footer>
+
+  <script>
+    let loadedImg = null;
+    let origFile = null;
+    let outputBlob = null;
+    let previewUrl = null;
+
+    function showStatus(msg, type = 'info') {
+      const box = document.getElementById('statusBox');
+      const styles = {
+        error: 'bg-rose-500/10 border-rose-500/30 text-rose-300',
+        success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+        info: 'bg-blue-500/10 border-blue-500/30 text-blue-300'
+      };
+      box.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-medium border ' + (styles[type] || styles.info);
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideStatus() {
+      document.getElementById('statusBox').classList.add('hidden');
+    }
+
+    function fmtKB(bytes) {
+      return bytes >= 1048576
+        ? (bytes / 1048576).toFixed(2) + ' MB'
+        : (bytes / 1024).toFixed(1) + ' KB';
+    }
+
+    function setTarget(kb) {
+      document.getElementById('targetKB').value = kb;
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = parseInt(btn.textContent, 10) === kb;
+        btn.className = active
+          ? 'preset-btn px-3 py-1.5 rounded-lg bg-blue-600 text-xs font-bold text-white transition'
+          : 'preset-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-xs font-bold text-slate-200 transition';
+      });
+    }
+
+    document.getElementById('imgInput').addEventListener('change', (e) => {
+      hideStatus();
+      const file = e.target.files?.[0];
+      if (!file) return;
+      origFile = file;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        loadedImg = img;
+        document.getElementById('origName').textContent = file.name;
+        document.getElementById('origMeta').textContent = `${img.naturalWidth} × ${img.naturalHeight} px • ${fmtKB(file.size)}`;
+        document.getElementById('controls').classList.remove('hidden');
+        document.getElementById('resultBox').classList.add('hidden');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showStatus('Could not read this image. Try a JPG, PNG, or WebP file.', 'error');
+      };
+      img.src = url;
+      e.target.value = '';
+    });
+
+    function resetTool() {
+      loadedImg = null;
+      origFile = null;
+      outputBlob = null;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      hideStatus();
+      document.getElementById('controls').classList.add('hidden');
+      document.getElementById('resultBox').classList.add('hidden');
+    }
+
+    function renderCanvas(img, w, h) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas;
+    }
+
+    function toJpegBlob(canvas, quality) {
+      return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/jpeg', quality));
+    }
+
+    async function compressImage() {
+      if (!loadedImg || !origFile) return;
+      hideStatus();
+      const kb = parseFloat(document.getElementById('targetKB').value);
+      if (isNaN(kb) || kb < 5 || kb > 5000) {
+        return showStatus('Please enter a valid target size between 5 KB and 5000 KB.', 'error');
+      }
+
+      const targetBytes = Math.floor(kb * 1024);
+      const btn = document.getElementById('compressBtn');
+      btn.disabled = true;
+      btn.textContent = 'Compressing...';
+
+      try {
+        let scale = 1.0;
+        let finalBlob = null;
+        let finalW = loadedImg.naturalWidth;
+        let finalH = loadedImg.naturalHeight;
+
+        for (let step = 0; step < 12; step++) {
+          const w = Math.max(60, Math.round(loadedImg.naturalWidth * scale));
+          const h = Math.max(60, Math.round(loadedImg.naturalHeight * scale));
+          const canvas = renderCanvas(loadedImg, w, h);
+
+          const highBlob = await toJpegBlob(canvas, 0.94);
+          if (highBlob.size <= targetBytes) {
+            finalBlob = highBlob;
+            finalW = w;
+            finalH = h;
+            break;
+          }
+
+          const lowBlob = await toJpegBlob(canvas, 0.16);
+          if (lowBlob.size <= targetBytes) {
+            let lo = 0.16, hi = 0.94;
+            let best = lowBlob;
+            for (let i = 0; i < 8; i++) {
+              const mid = (lo + hi) / 2;
+              const testBlob = await toJpegBlob(canvas, mid);
+              if (testBlob.size <= targetBytes) {
+                best = testBlob;
+                lo = mid;
+              } else {
+                hi = mid;
+              }
+            }
+            finalBlob = best;
+            finalW = w;
+            finalH = h;
+            break;
+          }
+
+          if (w <= 80 || h <= 80 || step === 11) {
+            finalBlob = await toJpegBlob(canvas, 0.08);
+            finalW = w;
+            finalH = h;
+            break;
+          }
+          scale *= 0.78;
+        }
+
+        outputBlob = finalBlob;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(outputBlob);
+
+        document.getElementById('previewImg').src = previewUrl;
+        document.getElementById('statOrig').textContent = fmtKB(origFile.size);
+        document.getElementById('statNew').textContent = `${fmtKB(outputBlob.size)} (${finalW}×${finalH})`;
+        document.getElementById('resultBox').classList.remove('hidden');
+
+        if (outputBlob.size <= targetBytes) {
+          showStatus(`Success! Compressed to ${fmtKB(outputBlob.size)} (under ${kb} KB).`, 'success');
+        } else {
+          showStatus(`Reached lowest possible size: ${fmtKB(outputBlob.size)}.`, 'info');
+        }
+      } catch (err) {
+        showStatus('Compression failed: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Compress to Target KB';
+      }
+    }
+
+    function downloadResult() {
+      if (!outputBlob) return;
+      const kb = Math.round(parseFloat(document.getElementById('targetKB').value) || 50);
+      const url = URL.createObjectURL(outputBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zupfile-${kb}kb.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  </script>
+</body>
+</html>

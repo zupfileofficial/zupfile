@@ -60,9 +60,8 @@
             <select id="layout-select" onchange="renderPrintSheet()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500">
               <option value="4x6-8">📄 4×6 Inch Postcard — 8 Photos (4×2 Grid • 1800×1200 px)</option>
               <option value="4x6-6">🇺🇸 4×6 Inch Postcard — 6 US 2×2" Photos (3×2 Grid • 1800×1200 px)</option>
-              <option value="a4-12">📑 A4 Sheet — 12 Photos (4×3 Grid • 2480×3508 px)</option>
-                            <option value="a4-24">📑 A4 Sheet — 20 Photos (4×5 Grid • 2480×3508 px)</option>
-              
+              <option value="a4-12">📑 A4 Sheet — 12 Photos (3×4 Grid • 2480×3508 px)</option>
+              <option value="a4-24">📑 A4 Sheet — 20 Photos (4×5 Grid • 2480×3508 px)</option>
             </select>
           </div>
 
@@ -200,7 +199,7 @@
 
       let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
       if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
-      else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 3; }
+      else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 3; rows = 4; }
       else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 5; }
 
       canvas.width = sheetW;
@@ -211,20 +210,13 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, sheetW, sheetH);
 
-      const maxCellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
-      const maxCellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
-      let cellW = maxCellW;
-      let cellH = maxCellH;
-
-      if (layout === 'a4-12' || layout === 'a4-24') {
-        const fitScale = Math.min(1, maxCellW / 413, maxCellH / 531);
-        cellW = Math.round(413 * fitScale);
-        cellH = Math.round(531 * fitScale);
-      }
+      const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
+      const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
 
       const totalGridW = cols * cellW + (cols - 1) * gap;
+      const totalGridH = rows * cellH + (rows - 1) * gap;
       const startX = Math.max(margin, (sheetW - totalGridW) / 2);
-      const startY = margin;
+      const startY = Math.max(margin, (sheetH - totalGridH) / 2);
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -239,8 +231,7 @@
             ctx.beginPath();
             ctx.rect(x, y, cellW, cellH);
             ctx.clip();
-                        ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y, dw, dh);
-            
+            ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y, dw, dh);
             ctx.restore();
           } else {
             ctx.fillStyle = '#f1f5f9';
@@ -249,7 +240,7 @@
 
           if (drawCut) {
             ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = (layout === 'a4-12' || layout === 'a4-24') ? 3 : 2;
             ctx.strokeRect(x, y, cellW, cellH);
           }
         }
@@ -282,5 +273,4 @@
     }
   </script>
 </body>
-  </html>
-  
+</html>

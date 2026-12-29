@@ -505,14 +505,17 @@
       boxBlur(bgB, bgB, w, h, edgeR);
 
       for (let i = 0; i < len; i++) {
-        if (bufA[i] > 0 && bgW[i] > 0.04) {
+        if (bufA[i] > 0 && bufA[i] < 0.75 && bgW[i] > 0.04) {
+          
           const idx = i * 4;
           const dr = pData[idx] - bgR[i] / bgW[i];
           const dg = pData[idx + 1] - bgG[i] / bgW[i];
           const db = pData[idx + 2] - bgB[i] / bgW[i];
           const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-          if (dist < 58) {
-            const keep = dist <= 34 ? 0 : (dist - 34) / 24;
+          if (dist < 28) {
+            
+            const keep = dist <= 12 ? 0 : (dist - 12) / 16;
+            
             bufA[i] *= keep;
           }
         }
@@ -522,8 +525,10 @@
       boxBlur(bufA, bufB, w, h, radius);
       boxBlur(bufB, bufA, w, h, radius);
 
-      const low = 0.52;
-      const high = 0.84;
+      const low = 0.35;
+          
+      const high = 0.70;
+          
       for (let i = 0; i < len; i++) {
         let t = bufA[i];
         if (t <= low) t = 0;

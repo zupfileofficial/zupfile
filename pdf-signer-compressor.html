@@ -66,13 +66,15 @@
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">3. Target Compression Level</label>
             <select id="compress-level" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
-              <option value="0.45">🔥 Extreme Compression (Best for Under 100KB Forms)</option>
-              <option value="0.65" selected>⚖️ Balanced Compression (Clear Text + Small KB)</option>
-              <option value="0.85">✨ High Quality (Sign Only / Light Compression)</option>
+              <option value="kb:100">🎯 Exact Under 100 KB (Strict Forms)</option>
+              <option value="kb:200">🎯 Exact Under 200 KB (Visa / Bank Forms)</option>
+              <option value="kb:500">🎯 Exact Under 500 KB (Multi-Page Docs)</option>
+              <option value="q:0.65" selected>⚖️ Balanced Compression (Clear Text + Small KB)</option>
+              <option value="q:0.85">✨ High Quality (Sign Only / Light Compression)</option>
             </select>
           </div>
 
-          <button type="button" onclick="exportFinalPDF()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">⬇ Generate & Download Compressed PDF</button>
+          <button type="button" id="export-btn" onclick="exportFinalPDF()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-sm shadow-lg">⬇ Generate & Download Compressed PDF</button>
           <p id="pdf-status" class="text-xs text-center text-blue-300 font-medium min-h-[18px]"></p>
         </div>
 
@@ -98,7 +100,7 @@
       <ol class="list-decimal pl-5 space-y-1.5">
         <li><strong>Select PDF or Photos:</strong> Tap <em>Select PDF</em> to open your documents or <em>Select Photos</em> to merge gallery images into one PDF.</li>
         <li><strong>Position Your Signature:</strong> Upload your signature (PNG or JPG) and adjust the Left/Right, Top/Bottom, and Size sliders while watching the live page preview.</li>
-        <li><strong>Pick Compression & Download:</strong> Select <em>Extreme Compression</em> to shrink files under 100KB, then click <em>Generate & Download Compressed PDF</em>.</li>
+        <li><strong>Pick Compression & Download:</strong> Select <em>Exact Under 100 KB</em> or <em>Under 200 KB</em>, then click <em>Generate & Download Compressed PDF</em>.</li>
       </ol>
       <h3 class="text-lg font-bold text-white pt-1">Frequently Asked Questions</h3>
       <p><strong>Are my contracts and bank PDFs uploaded to a server?</strong> No. Both PDF rendering and compression execute 100% locally on your device.</p>
@@ -118,6 +120,12 @@
     const canvas = document.getElementById('pdf-canvas'), ctx = canvas.getContext('2d'), statusEl = document.getElementById('pdf-status');
 
     function setStatus(msg, cls) { statusEl.className = 'text-xs text-center font-medium min-h-[18px] ' + cls; statusEl.innerText = msg; }
+
+    function fmtKB(bytes) {
+      return bytes >= 1000000
+        ? (bytes / 1000000).toFixed(2) + ' MB'
+        : (bytes / 1000).toFixed(1) + ' KB';
+    }
 
     function drawEmptyPreview() {
       canvas.width = 595; canvas.height = 842;
@@ -252,36 +260,126 @@
       }
     }
 
+    function buildScaledPages(scale, maxDim) {
+      const sx = Number(document.getElementById('sig-x').value) / 100;
+      const sy = Number(document.getElementById('sig-y').value) / 100;
+      const swPct = Number(document.getElementById('sig-w').value) / 100;
+      return pageImages.map((src, i) => {
+        let tw = Math.round(src.width * scale), th = Math.round(src.height * scale);
+        const lg = Math.max(tw, th);
+        if (maxDim && lg > maxDim) {
+          const r = maxDim / lg;
+          tw = Math.round(tw * r);
+          th = Math.round(th * r);
+        }
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, tw); off.height = Math.max(1, th);
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.fillStyle = '#ffffff';
+        octx.fillRect(0, 0, off.width, off.height);
+        octx.drawImage(src, 0, 0, off.width, off.height);
+        if (i === currentIdx && sigOverlayImg) {
+          const sw = off.width * swPct;
+                    const sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
+          octx.drawImage(sigOverlayImg, off.width * sx, off.height * sy, sw, sh);
+        }
+        return off;
+      });
+    }
+
+    function canvasesToPdfBlob(canvases, qual) {
+      const { jsPDF } = window.jspdf;
+      let pdf = null;
+      for (let i = 0; i < canvases.length; i++) {
+        const c = canvases[i];
+        const ptW = Math.max(1, Math.round(c.width * 0.75));
+        const ptH = Math.max(1, Math.round(c.height * 0.75));
+        const orient = ptW > ptH ? 'l' : 'p';
+        if (i === 0) pdf = new jsPDF({ orientation: orient, unit: 'pt', format: [ptW, ptH], compress: true });
+        else pdf.addPage([ptW, ptH], orient);
+        pdf.addImage(c.toDataURL('image/jpeg', qual), 'JPEG', 0, 0, ptW, ptH, undefined, 'FAST');
+      }
+      return pdf.output('blob');
+    }
+
     async function exportFinalPDF() {
       if (!pageImages.length) return alert('Please select a PDF or photo in Step 1 first!');
       if (typeof window.jspdf === 'undefined') return setStatus('PDF generator loading—check internet and retry.', 'text-rose-400');
+
+      const btn = document.getElementById('export-btn');
+      btn.disabled = true;
+      btn.innerText = 'Compressing PDF...';
       setStatus('Generating compressed PDF...', 'text-blue-300');
+      await new Promise(r => setTimeout(r, 30));
+
       try {
-        const { jsPDF } = window.jspdf, qual = Number(document.getElementById('compress-level').value);
-        const maxDim = qual <= 0.5 ? 950 : (qual <= 0.7 ? 1400 : 1600), sf = qual <= 0.5 ? 0.7 : (qual <= 0.7 ? 0.85 : 1);
-        let pdf = null;
-        for (let i = 0; i < pageImages.length; i++) {
-          const src = pageImages[i];
-          let tw = Math.round(src.width * sf), th = Math.round(src.height * sf), lg = Math.max(tw, th);
-          if (lg > maxDim) { const r = maxDim / lg; tw = Math.round(tw * r); th = Math.round(th * r); }
-          const off = document.createElement('canvas'); off.width = Math.max(1, tw); off.height = Math.max(1, th);
-          const octx = off.getContext('2d'); octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = 'high';
-          octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, off.width, off.height); octx.drawImage(src, 0, 0, off.width, off.height);
-          if (i === currentIdx && sigOverlayImg) {
-            const sw = off.width * (Number(document.getElementById('sig-w').value) / 100), sh = sw * (sigOverlayImg.height / sigOverlayImg.width);
-            octx.drawImage(sigOverlayImg, off.width * (Number(document.getElementById('sig-x').value) / 100), off.height * (Number(document.getElementById('sig-y').value) / 100), sw, sh);
+        const mode = document.getElementById('compress-level').value;
+        let finalBlob = null;
+        let targetKB = null;
+
+        if (mode.startsWith('kb:')) {
+          targetKB = Number(mode.slice(3));
+          const strictLimitBytes = Math.floor(targetKB * 1000);
+          const targetBytes = Math.floor(targetKB * 985);
+          const scales = [1.0, 0.85, 0.72, 0.6, 0.5, 0.4, 0.32, 0.25, 0.18, 0.13];
+
+          for (let s = 0; s < scales.length; s++) {
+            const canvases = buildScaledPages(scales[s], 1600);
+            const hiBlob = canvasesToPdfBlob(canvases, 0.85);
+            if (hiBlob.size <= targetBytes) {
+              finalBlob = hiBlob;
+              break;
+            }
+            const loBlob = canvasesToPdfBlob(canvases, 0.18);
+            if (loBlob.size <= targetBytes) {
+              let lo = 0.18, hi = 0.85, best = loBlob;
+              for (let i = 0; i < 6; i++) {
+                const mid = (lo + hi) / 2;
+                const testBlob = canvasesToPdfBlob(canvases, mid);
+                if (testBlob.size <= targetBytes) {
+                  best = testBlob;
+                  lo = mid;
+                } else {
+                  hi = mid;
+                }
+              }
+              finalBlob = best;
+              break;
+            }
+            if (s === scales.length - 1) {
+              finalBlob = canvasesToPdfBlob(canvases, 0.10);
+            }
           }
-          const ptW = Math.round(off.width * 0.75), ptH = Math.round(off.height * 0.75), orient = ptW > ptH ? 'l' : 'p';
-          if (i === 0) pdf = new jsPDF({ orientation: orient, unit: 'pt', format: [ptW, ptH] }); else pdf.addPage([ptW, ptH], orient);
-          
-                                 pdf.addImage(off.toDataURL('image/jpeg', qual), 'JPEG', 0, 0, ptW, ptH, undefined, 'FAST');
+
+          if (finalBlob.size <= strictLimitBytes) {
+            setStatus(`Done! Downloaded PDF (${fmtKB(finalBlob.size)} — under ${targetKB} KB).`, 'text-emerald-400');
+          } else {
+            setStatus(`Downloaded PDF (${fmtKB(finalBlob.size)} — lowest readable size reached).`, 'text-amber-300');
+          }
+        } else {
+          const qual = Number(mode.slice(2));
+          const maxDim = qual <= 0.7 ? 1400 : 1600;
+          const sf = qual <= 0.7 ? 0.85 : 1.0;
+          finalBlob = canvasesToPdfBlob(buildScaledPages(sf, maxDim), qual);
+          setStatus(`Done! Downloaded PDF (${fmtKB(finalBlob.size)}).`, 'text-emerald-400');
         }
-        const blob = pdf.output('blob'), kb = Math.max(1, Math.round(blob.size / 1024));
-        const url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = 'zupfile-signed-compressed.pdf'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-        setStatus(`Done! Downloaded PDF (${kb} KB).`, 'text-emerald-400');
-      } catch (err) { setStatus('Failed to generate PDF. Try fewer pages or smaller photos.', 'text-rose-400'); }
+
+        const url = URL.createObjectURL(finalBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = targetKB ? `zupfile-under-${targetKB}kb.pdf` : 'zupfile-signed-compressed.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (err) {
+        setStatus('Failed to generate PDF. Try fewer pages or smaller photos.', 'text-rose-400');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '⬇ Generate & Download Compressed PDF';
+      }
     }
   </script>
 </body>

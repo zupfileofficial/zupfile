@@ -6,8 +6,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>8-Photo Passport Print Sheet Maker (4x6 Inch & A4 at 300 DPI) — ZupFile</title>
-  <meta name="description" content="Arrange 6, 8, 12, or 20 exact-size passport photos onto a 4x6 inch or A4 printable sheet at 300 DPI with clean cutting lines. Print at CVS, Walgreens, Boots, or home for pennies." />
-  <link rel="canonical" href="https://zupfile.pages.dev/8-photo-print-sheet" />
+  <meta name="description" content="Arrange 8 or 12 passport photos onto a 4x6 inch or A4 printable sheet at 300 DPI with clean cutting lines. Print at CVS, Walgreens, Boots, or home for pennies." />
+    <link rel="canonical" href="https://zupfile.pages.dev/8-photo-print-sheet" />
   
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -39,7 +39,7 @@
     <!-- Title & Privacy Badge -->
     <div class="text-center max-w-2xl mx-auto">
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white">8-Photo Printable Sheet Maker</h1>
-      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Arrange exact-size passport photos onto a single 4×6 inch or A4 sheet at 300 DPI with scissor cut guides.</p>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Arrange 8 or 12 passport photos onto a single 4×6 inch or A4 sheet at 300 DPI with scissor cut guides.</p>
       <div class="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
         🔒 100% Safe & Private: Your photos are processed in your browser and never uploaded to any server.
       </div>
@@ -58,20 +58,24 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. Paper & Layout Preset (Exact 300 DPI)</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. Paper & Layout Preset (300 DPI)</label>
             <select id="layout-select" onchange="renderPrintSheet()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500">
-              <option value="4x6-8">📄 4×6 Inch — 8 Photos (35×45 mm • 4×2 Grid)</option>
-              <option value="4x6-6">🇺🇸 4×6 Inch — 6 US Photos (2×2 Inch • 3×2 Grid)</option>
-              <option value="a4-12">📑 A4 Sheet — 12 US Photos (2×2 Inch • 3×4 Grid)</option>
-              <option value="a4-20">📑 A4 Sheet — 20 Photos (35×45 mm • 4×5 Grid)</option>
+              <option value="4x6-8">📄 4×6 Inch Postcard — 8 Photos (4×2 Grid • 1800×1200 px)</option>
+              <option value="4x6-6">🇺🇸 4×6 Inch Postcard — 6 US 2×2" Photos (3×2 Grid • 1800×1200 px)</option>
+              <option value="a4-12">📑 A4 Sheet — 12 Photos (3×4 Grid • 2480×3508 px)</option>
+              <option value="a4-24">📑 A4 Sheet — 20 Photos (4×5 Grid • 2480×3508 px)</option>
             </select>
-            <p id="size-badge" class="text-[11px] text-emerald-400 mt-1.5 font-medium">✓ Exact Print Size Locked: 35×45 mm (413×531 px each)</p>
           </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Spacing Gap Between Photos: <span id="gap-val">20 px</span></label>
-            <input type="range" id="gap-range" min="0" max="40" value="20" oninput="renderPrintSheet()" class="w-full accent-blue-500" />
-            <p id="gap-note" class="text-[11px] text-slate-500 mt-1">Grid is auto-centered so exact photo size never shrinks.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Spacing Gap: <span id="gap-val">24 px</span></label>
+              <input type="range" id="gap-range" min="8" max="60" value="24" oninput="renderPrintSheet()" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Outer Margin: <span id="margin-val">40 px</span></label>
+              <input type="range" id="margin-range" min="20" max="100" value="40" oninput="renderPrintSheet()" class="w-full accent-blue-500" />
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-4 pt-1">
@@ -110,18 +114,18 @@
     <article class="glass rounded-2xl p-6 space-y-5 text-sm text-slate-300 leading-relaxed">
       <h2 class="text-xl font-bold text-white">How to Print 8 Passport Photos on One 4×6 Sheet & Save Money</h2>
       <p>
-        Retail pharmacies and photo kiosks often charge $15 to $17 for just two passport photos, yet printing a standard 4×6 inch postcard photo costs less than $0.40 at CVS, Walgreens, Walmart, Boots, or on a home inkjet printer. ZupFile's 8-Photo Printable Sheet Maker automatically tiles exact-size copies of your passport or visa photo onto a crisp 300 DPI print layout.
+        Retail pharmacies and photo kiosks often charge $15 to $17 for just two passport photos, yet printing a standard 4×6 inch postcard photo costs less than $0.40 at CVS, Walgreens, Walmart, Boots, or on a home inkjet printer. ZupFile's 8-Photo Printable Sheet Maker automatically tiles multiple copies of your passport or visa photo onto a crisp 300 DPI print layout.
       </p>
       <ol class="list-decimal pl-5 space-y-2">
-        <li><strong>Upload Your Cropped Photo:</strong> Select your finished passport photo (if you haven't cropped it yet, create it first with our <a href="/passport-photo-maker" class="text-blue-400 underline">Passport Photo Maker</a>).</li>
-        <li><strong>Pick Your Paper Size:</strong> Choose <em>4×6 Inch (8 Photos)</em> for India/UK/EU 35×45 mm photos, <em>4×6 Inch (6 US 2×2" Photos)</em> for exact 2×2 inch US passport prints, or <em>A4 Sheet (12 US or 20 Standard Photos)</em> for home printers.</li>
-        <li><strong>Customize Borders & Spacing:</strong> Keep thin grey cutting borders enabled so you can trim each photo neatly with scissors or a paper trimmer.</li>
+        <li><strong>Upload Your Cropped Photo:</strong> Select your finished passport photo (if you haven't cropped it yet, create it first with our <a href="passport-photo-maker.html" class="text-blue-400 underline">Passport Photo Maker</a>).</li>
+        <li><strong>Pick Your Paper Size:</strong> Choose <em>4×6 Inch (8 Photos)</em> for UK/EU 35×45 mm photos, <em>4×6 Inch (6 US 2×2" Photos)</em> for exact 2×2 inch US passport prints, or <em>A4 Sheet (12 or 24 Photos)</em> for home printers.</li>
+        <li><strong>Customize Borders & Spacing:</strong> Adjust the spacing gap and keep thin grey cutting borders enabled so you can trim each photo neatly with scissors or a paper trimmer.</li>
         <li><strong>Download & Print at 100% Scale:</strong> Save the 300 DPI JPG file and print it on glossy or matte photo paper without scaling ("Actual Size / 100%").</li>
       </ol>
 
       <h3 class="text-lg font-bold text-white pt-2">Why Print Shops Love ZupFile Print Sheets</h3>
       <ul class="list-disc pl-5 space-y-1.5">
-        <li><strong>True 300 DPI Exact Dimensions:</strong> Locks each photo to 413×531 px (35×45 mm) or 600×600 px (2×2 inch) on 1800×1200 px (4×6") and 2480×3508 px (A4) sheets.</li>
+        <li><strong>True 300 DPI Print Resolution:</strong> Outputs 1800×1200 px for 4×6 inch cards and 2480×3508 px for A4 sheets so facial details stay razor sharp.</li>
         <li><strong>100% Private Local Rendering:</strong> Your family and ID photos are arranged inside your browser and never sent over the internet.</li>
         <li><strong>Zero Watermarks:</strong> Every corner of your print sheet stays clean and ready for official embassy or passport submission.</li>
       </ul>
@@ -130,7 +134,7 @@
       <div class="space-y-3">
         <div>
           <h4 class="font-bold text-white">Which layout should I choose for US 2×2 inch passport photos?</h4>
-          <p class="text-slate-400">Select the <strong>4×6 Inch — 6 US Photos (2×2 Inch)</strong> option. Because 4 inches is 2+2 inches and 6 inches is 2+2+2 inches, six exact 2×2 inch photos fit onto one 4×6 card without shrinking.</p>
+          <p class="text-slate-400">Select the <strong>4×6 Inch Postcard — 6 US 2×2" Photos</strong> option. Because 4 inches is 2+2 inches and 6 inches is 2+2+2 inches, six exact 2×2 inch photos fit onto one 4×6 card without shrinking.</p>
         </div>
         <div>
           <h4 class="font-bold text-white">Should I print on glossy or matte photo paper?</h4>
@@ -150,20 +154,13 @@
       <a href="/privacy-policy" class="hover:text-white">Privacy Policy</a>
       <a href="/terms" class="hover:text-white">Terms & Conditions</a>
     </div>
-    © 2027 ZupFile • Free Browser-Based Utility Tools
+    © 2026 ZupFile • Free Browser-Based Utility Tools
   </footer>
 
   <script>
     let sheetImg = null;
     const canvas = document.getElementById('sheet-canvas');
     const ctx = canvas.getContext('2d');
-
-    const PRESETS = {
-      '4x6-8': { sheetW: 1800, sheetH: 1200, cols: 4, rows: 2, photoW: 413, photoH: 531, minEdge: 20, label: '35×45 mm (413×531 px each)' },
-      '4x6-6': { sheetW: 1800, sheetH: 1200, cols: 3, rows: 2, photoW: 600, photoH: 600, minEdge: 0,  label: '2×2 inch US (600×600 px each)' },
-      'a4-12': { sheetW: 2480, sheetH: 3508, cols: 3, rows: 4, photoW: 600, photoH: 600, minEdge: 40, label: '2×2 inch US (600×600 px each)' },
-      'a4-20': { sheetW: 2480, sheetH: 3508, cols: 4, rows: 5, photoW: 413, photoH: 531, minEdge: 40, label: '35×45 mm (413×531 px each)' }
-    };
 
     function drawPlaceholder() {
       ctx.fillStyle = '#ffffff';
@@ -195,21 +192,17 @@
 
     function renderPrintSheet() {
       const layout = document.getElementById('layout-select').value;
-      const preset = PRESETS[layout] || PRESETS['4x6-8'];
-      const requestedGap = Number(document.getElementById('gap-range').value);
+      const gap = Number(document.getElementById('gap-range').value);
+      const margin = Number(document.getElementById('margin-range').value);
       const drawCut = document.getElementById('cut-lines').checked;
 
-      const { sheetW, sheetH, cols, rows, photoW, photoH, minEdge, label } = preset;
-
-      const maxGapX = Math.floor((sheetW - minEdge * 2 - cols * photoW) / Math.max(1, cols - 1));
-      const maxGapY = Math.floor((sheetH - minEdge * 2 - rows * photoH) / Math.max(1, rows - 1));
-      const gap = Math.max(0, Math.min(requestedGap, maxGapX, maxGapY));
-
       document.getElementById('gap-val').innerText = gap + ' px';
-      document.getElementById('size-badge').innerText = '✓ Exact Print Size Locked: ' + label;
-      document.getElementById('gap-note').innerText = (layout === '4x6-6')
-        ? 'Gap locked to 0 px so all 6 US photos stay exact 2×2 inch.'
-        : 'Grid is auto-centered so exact photo size never shrinks.';
+      document.getElementById('margin-val').innerText = margin + ' px';
+
+      let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
+      if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
+      else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 3; rows = 4; }
+      else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 5; }
 
       canvas.width = sheetW;
       canvas.height = sheetH;
@@ -219,35 +212,38 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, sheetW, sheetH);
 
-      const totalGridW = cols * photoW + (cols - 1) * gap;
-      const totalGridH = rows * photoH + (rows - 1) * gap;
-      const startX = Math.round((sheetW - totalGridW) / 2);
-      const startY = Math.round((sheetH - totalGridH) / 2);
+      const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
+      const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
+
+      const totalGridW = cols * cellW + (cols - 1) * gap;
+      const totalGridH = rows * cellH + (rows - 1) * gap;
+      const startX = Math.max(margin, (sheetW - totalGridW) / 2);
+      const startY = Math.max(margin, (sheetH - totalGridH) / 2);
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = startX + c * (photoW + gap);
-          const y = startY + r * (photoH + gap);
+          const x = startX + c * (cellW + gap);
+          const y = startY + r * (cellH + gap);
 
           if (sheetImg) {
-            const scale = Math.max(photoW / sheetImg.width, photoH / sheetImg.height);
+            const scale = Math.max(cellW / sheetImg.width, cellH / sheetImg.height);
             const dw = sheetImg.width * scale;
             const dh = sheetImg.height * scale;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(x, y, photoW, photoH);
+            ctx.rect(x, y, cellW, cellH);
             ctx.clip();
-            ctx.drawImage(sheetImg, x + (photoW - dw) / 2, y, dw, dh);
+            ctx.drawImage(sheetImg, x + (cellW - dw) / 2, y, dw, dh);
             ctx.restore();
           } else {
             ctx.fillStyle = '#f1f5f9';
-            ctx.fillRect(x, y, photoW, photoH);
+            ctx.fillRect(x, y, cellW, cellH);
           }
 
           if (drawCut) {
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = (layout === 'a4-12' || layout === 'a4-20') ? 4 : 2;
-            ctx.strokeRect(x, y, photoW, photoH);
+            ctx.strokeStyle = '#64748b'
+            ctx.lineWidth = (layout === 'a4-12' || layout === 'a4-24') ? 6 : 2;
+            ctx.strokeRect(x, y, cellW, cellH);
           }
         }
       }

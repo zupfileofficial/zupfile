@@ -72,7 +72,7 @@
               <label class="block text-xs text-slate-400 mb-1">Spacing Gap: <span id="gap-val">24 px</span></label>
               <input type="range" id="gap-range" min="8" max="60" value="24" oninput="renderPrintSheet()" class="w-full accent-blue-500" />
             </div>
-            <div>
+            <div class="hidden">
               <label class="block text-xs text-slate-400 mb-1">Outer Margin: <span id="margin-val">40 px</span></label>
               <input type="range" id="margin-range" min="20" max="100" value="40" oninput="renderPrintSheet()" class="w-full accent-blue-500" />
             </div>
@@ -118,7 +118,7 @@
       </p>
       <ol class="list-decimal pl-5 space-y-2">
         <li><strong>Upload Your Cropped Photo:</strong> Select your finished passport photo (if you haven't cropped it yet, create it first with our <a href="passport-photo-maker.html" class="text-blue-400 underline">Passport Photo Maker</a>).</li>
-        <li><strong>Pick Your Paper Size:</strong> Choose <em>4×6 Inch (8 Photos)</em> for UK/EU 35×45 mm photos, <em>4×6 Inch (6 US 2×2" Photos)</em> for exact 2×2 inch US passport prints, or <em>A4 Sheet (12 or 24 Photos)</em> for home printers.</li>
+        <li><strong>Pick Your Paper Size:</strong> Choose <em>4×6 Inch (8 Photos)</em> for UK/EU 35×45 mm photos, <em>4×6 Inch (6 US 2×2" Photos)</em> for exact 2×2 inch US passport prints, or <em>A4 Sheet (12 or 20 Photos)</em> for home printers.</li>
         <li><strong>Customize Borders & Spacing:</strong> Adjust the spacing gap and keep thin grey cutting borders enabled so you can trim each photo neatly with scissors or a paper trimmer.</li>
         <li><strong>Download & Print at 100% Scale:</strong> Save the 300 DPI JPG file and print it on glossy or matte photo paper without scaling ("Actual Size / 100%").</li>
       </ol>
@@ -200,7 +200,8 @@
       document.getElementById('margin-val').innerText = margin + ' px';
 
       let sheetW = 1800, sheetH = 1200, cols = 4, rows = 2;
-      if (layout === '4x6-6') { sheetW = 1800; sheetH = 1200; cols = 3; rows = 2; }
+      let cellW = 413, cellH = 531; // 35x45 mm at 300 DPI
+      if (layout === '4x6-6') { cols = 3; cellW = 600; cellH = 600; } // US 2x2 inch
       else if (layout === 'a4-12') { sheetW = 2480; sheetH = 3508; cols = 3; rows = 4; }
       else if (layout === 'a4-24') { sheetW = 2480; sheetH = 3508; cols = 4; rows = 5; }
 
@@ -212,18 +213,17 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, sheetW, sheetH);
 
-      const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
-      const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
-
-      const totalGridW = cols * cellW + (cols - 1) * gap;
-      const totalGridH = rows * cellH + (rows - 1) * gap;
-      const startX = Math.max(margin, (sheetW - totalGridW) / 2);
-      const startY = Math.max(margin, (sheetH - totalGridH) / 2);
+      // Gap only as large as the page allows, so photo size never changes
+      const space = Math.max(0, Math.min(gap,
+        Math.floor((sheetW - cols * cellW) / (cols - 1)),
+        Math.floor((sheetH - rows * cellH) / (rows - 1))));
+      const startX = (sheetW - cols * cellW - (cols - 1) * space) / 2;
+      const startY = (sheetH - rows * cellH - (rows - 1) * space) / 2;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = startX + c * (cellW + gap);
-          const y = startY + r * (cellH + gap);
+          const x = startX + c * (cellW + space);
+          const y = startY + r * (cellH + space);
 
           if (sheetImg) {
             const scale = Math.max(cellW / sheetImg.width, cellH / sheetImg.height);
@@ -242,7 +242,7 @@
 
           if (drawCut) {
             ctx.strokeStyle = '#64748b'
-            ctx.lineWidth = (layout === 'a4-12' || layout === 'a4-24') ? 6 : 2;
+            ctx.lineWidth = 2;
             ctx.strokeRect(x, y, cellW, cellH);
           }
         }
